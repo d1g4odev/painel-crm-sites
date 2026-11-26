@@ -45,9 +45,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
   const dominios = sites.filter((x) => x.domain_expires_on && diasEntre(hoje, x.domain_expires_on) <= 30);
   const cronAtivo = !!ultimoCron.data && minutosDesde(ultimoCron.data.checked_at) < 20;
 
-  const colunas: ColunaSite[] = monitorados.map((x) => ({ id: x.id, nome: x.name, cliente: x.clients?.name ?? "", status: x.last_status, ms: x.last_response_ms, uptime30: uptime.get(x.id)?.uptime_30d ?? null }))
-    // fora do ar por último = fileira da frente da cena, para não sumir atrás das colunas altas
-    .sort((a, b) => (a.status === "down" ? 1 : 0) - (b.status === "down" ? 1 : 0));
+  const colunas: ColunaSite[] = monitorados.map((x) => ({ id: x.id, nome: x.name, cliente: x.clients?.name ?? "", status: x.last_status, ms: x.last_response_ms, uptime30: uptime.get(x.id)?.uptime_30d ?? null }));
   const lista = ver === "fora" ? fora : ver === "dominio" ? dominios : ver === "sem" ? sites.filter((x) => !x.monitor) : sites;
 
   return (
