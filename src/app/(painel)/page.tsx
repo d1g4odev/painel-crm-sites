@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { GraficoReceita } from "@/components/graficos/GraficoReceita";
+import { GraficoBarras, Rosca } from "@/components/graficos/kit";
 import { Icone, IconeWhatsApp } from "@/components/Icone";
 import { Icone3D, type NomeIcone3D } from "@/components/Icone3D";
+import { NumeroAnimado } from "@/components/movimento/NumeroAnimado";
 import { Cartao, LinkBotao, Numero, Selo, Vazio } from "@/components/ui";
-import { brl, brlRedondo, diaMes, diaSemana, diasEntre, fimMes, hojeISO, inicioMes, mesAno, plural, prazoRelativo, somarDias } from "@/lib/format";
+import { brl, brlCurto, brlRedondo, diaMes, diaSemana, diasEntre, fimMes, hojeISO, inicioMes, mesAno, mesCurto, nomeMes, plural, prazoRelativo, somarDias } from "@/lib/format";
 import { lerSettings } from "@/lib/marca";
 import { requireAdmin } from "@/lib/supabase/admin-guard";
 import { ETAPAS } from "@/lib/types";
@@ -28,7 +29,7 @@ export default async function VisaoGeralPage() {
     lerSettings(),
     supabase.from("contracts").select("amount_cents, clients!inner(status)").eq("status", "ativo").eq("clients.status", "ativo"),
     supabase.from("charges").select("id, description, amount_cents, due_date, competencia, client_id, clients(name, whatsapp)").eq("status", "pendente").order("due_date"),
-    supabase.from("charges").select("amount_cents, status").gte("due_date", mesIni).lte("due_date", mesFim).neq("status", "cancelada"),
+    supabase.from("charges").select("amount_cents, status, due_date").gte("due_date", mesIni).lte("due_date", mesFim).neq("status", "cancelada"),
     supabase.from("charges").select("amount_cents").eq("status", "pago").gte("paid_at", mesIni).lte("paid_at", mesFim),
     supabase.rpc("receita_mensal", { p_meses: 12 }),
     supabase.from("sites").select("id, name, url, last_status, last_error, status_changed_at, monitor, domain, domain_expires_on, clients(name)").order("name"),
@@ -41,11 +42,14 @@ export default async function VisaoGeralPage() {
   const doMes = doMesR.data ?? [];
   const totalMes = doMes.reduce((t, c) => t + c.amount_cents, 0);
   const aReceberMes = doMes.filter((c) => c.status === "pendente").reduce((t, c) => t + c.amount_cents, 0);
+  const pagoNoMes = doMes.filter((c) => c.status === "pago").reduce((t, c) => t + c.amount_cents, 0);
+  const atrasadoMes = doMes.filter((c) => c.status === "pendente" && c.due_date < hoje).reduce((t, c) => t + c.amount_cents, 0);
+  const aVencerMes = aReceberMes - atrasadoMes;
   const recebidoMes = (pagosMesR.data ?? []).reduce((t, c) => t + c.amount_cents, 0);
   const atrasadas = pendentes.filter((c) => c.due_date < hoje);
   const totalAtraso = atrasadas.reduce((t, c) => t + c.amount_cents, 0);
   const proximas = pendentes.filter((c) => c.due_date >= hoje && c.due_date <= somarDias(hoje, 30));
-  const receita = (receitaR.data ?? []) as { mes: string; recebido_cents: number }[];
+  const receita = (receitaR.data ?? []) as { mes: string; recebido_cents: number; cobrancas: number }[];
   const receita12 = receita.reduce((t, m) => t + Number(m.recebido_cents), 0);
   const mesesComReceita = receita.filter((m) => Number(m.recebido_cents) > 0).length;
 
@@ -85,7 +89,7 @@ export default async function VisaoGeralPage() {
 
   return (
     <>
-      <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between lg:mb-8">
+      <header data-entra className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between lg:mb-8">
         <div>
           <p className="text-[14px] text-ink-3 first-letter:uppercase">
             {diaSemana(hoje)}, {diaMes(hoje)}
@@ -128,12 +132,12 @@ export default async function VisaoGeralPage() {
       {/* indicadores de dinheiro */}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Cartao rotulo="Receita recorrente (MRR)" icone="moedas" href="/financeiro?ver=mensalidades">
-          <Numero className="mt-3">{brlRedondo(mrr)}</Numero>
+          <Numero className="mt-3"><NumeroAnimado valor={mrr} formato="brlRedondo" /></Numero>
           <p className="mt-2 text-[13px] text-ink-2">por mês, de {plural((contratos.data ?? []).length, "mensalidade ativa", "mensalidades ativas")}</p>
         </Cartao>
 
         <Cartao rotulo="A receber este mês" icone="calendario" href="/financeiro">
-          <Numero className="mt-3">{brlRedondo(aReceberMes)}</Numero>
+          <Numero className="mt-3"><NumeroAnimado valor={aReceberMes} formato="brlRedondo" /></Numero>
           <div className="mt-3">
             <div className="flex h-1.5 overflow-hidden rounded-full bg-surface-2" role="meter" aria-label="Quanto do mês já entrou" aria-valuemin={0} aria-valuemax={100} aria-valuenow={totalMes ? Math.round(((totalMes - aReceberMes) / totalMes) * 100) : 0}>
               <span className="rounded-full bg-good" style={{ width: `${totalMes ? ((totalMes - aReceberMes) / totalMes) * 100 : 0}%` }} />
@@ -146,40 +150,80 @@ export default async function VisaoGeralPage() {
 
         <Cartao rotulo="Já recebido" icone="cofre" href="/financeiro?status=pago">
           <Numero className="mt-3" tom={recebidoMes > 0 ? "bom" : undefined}>
-            {brlRedondo(recebidoMes)}
+            <NumeroAnimado valor={recebidoMes} formato="brlRedondo" />
           </Numero>
           <p className="mt-2 text-[13px] text-ink-2">em {mesAno(hoje)}</p>
         </Cartao>
 
         <Cartao rotulo="Em atraso" icone="ampulheta" href="/financeiro?status=atrasado">
           <Numero className="mt-3" tom={totalAtraso > 0 ? "ruim" : undefined}>
-            {brlRedondo(totalAtraso)}
+            <NumeroAnimado valor={totalAtraso} formato="brlRedondo" />
           </Numero>
           <p className="mt-2 text-[13px] text-ink-2">{atrasadas.length ? plural(atrasadas.length, "cobrança vencida", "cobranças vencidas") : "Tudo em dia"}</p>
         </Cartao>
       </div>
 
-      {/* receita + atenção */}
+      {/* receita + mês em números */}
       <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <Cartao
           rotulo="Receita dos últimos 12 meses"
           icone="grafico"
           extra={
             <p className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="num text-[22px] font-semibold">{brlRedondo(receita12)}</span>
+              <span className="text-[22px] font-semibold"><NumeroAnimado valor={receita12} formato="brlRedondo" /></span>
               {mesesComReceita > 0 && <span className="text-[13px] text-ink-3">média de {brlRedondo(Math.round(receita12 / mesesComReceita))} por mês</span>}
             </p>
           }
         >
           <div className="mt-6">
             {receita12 > 0 ? (
-              <GraficoReceita altura={210} meses={receita.map((m) => ({ mes: m.mes, recebido_cents: Number(m.recebido_cents) }))} />
+              <GraficoBarras
+                titulo="Receita recebida por mês"
+                eixo="brl"
+                altura={210}
+                barras={receita.map((m, i) => ({ rotulo: mesCurto(m.mes), valor: Number(m.recebido_cents), texto: brl(Number(m.recebido_cents)), detalhe: `${m.cobrancas} ${m.cobrancas === 1 ? "pagamento" : "pagamentos"} em ${mesAno(m.mes)}`, destaque: i === receita.length - 1 }))}
+              />
             ) : (
-              <p className="grid h-[180px] place-items-center rounded-[var(--radius)] bg-surface-2 px-6 text-center text-[14px] text-ink-2">O gráfico aparece quando a primeira cobrança for marcada como paga.</p>
+              <p className="grid h-[210px] place-items-center rounded-[var(--radius)] bg-surface-2 px-6 text-center text-[14px] text-ink-2">O gráfico aparece quando a primeira cobrança for marcada como paga.</p>
             )}
           </div>
         </Cartao>
 
+        <Cartao rotulo="Este mês" icone="carteira" extra={<p className="mt-1 text-[13px] text-ink-3">cobranças com vencimento em {nomeMes(hoje)}</p>}>
+          <div className="mt-5">
+            {totalMes > 0 ? (
+              <Rosca
+                titulo="Cobranças do mês por situação"
+                centro={brlCurto(totalMes)}
+                centroSub="no mês"
+                fatias={[
+                  { rotulo: "Pago", valor: pagoNoMes, texto: brlRedondo(pagoNoMes), tom: "bom" },
+                  { rotulo: "A vencer", valor: aVencerMes, texto: brlRedondo(aVencerMes), tom: "marca" },
+                  { rotulo: "Atrasado", valor: atrasadoMes, texto: brlRedondo(atrasadoMes), tom: "ruim" },
+                ]}
+              />
+            ) : null}
+            {totalMes > 0 ? (
+              <p className="mt-5 border-t border-line pt-4 text-[13.5px] text-ink-2">
+                <span className="num font-semibold text-good">{Math.round((pagoNoMes / totalMes) * 100)}%</span> do mês já recebido
+                {atrasadoMes > 0 && (
+                  <>
+                    {" · "}
+                    <Link href="/financeiro?status=atrasado" className="font-medium text-bad underline-offset-2 hover:underline">
+                      cobrar atrasados
+                    </Link>
+                  </>
+                )}
+              </p>
+            ) : (
+              <p className="rounded-[var(--radius)] bg-surface-2 px-4 py-8 text-center text-[14px] text-ink-2">Nenhuma cobrança vence neste mês.</p>
+            )}
+          </div>
+        </Cartao>
+      </div>
+
+      {/* atenção + vencimentos */}
+      <div className="mt-3 grid gap-3 lg:grid-cols-2">
         <Cartao rotulo="Pede atenção" icone="sino" extra={atencao.length > 0 ? <p className="mt-1 text-[13px] text-ink-3">{plural(atencao.length + Math.max(0, restantesAtraso), "item", "itens")}</p> : undefined}>
           {atencao.length === 0 ? (
             <div className="mt-6 flex flex-col items-center py-6 text-center">
@@ -190,7 +234,7 @@ export default async function VisaoGeralPage() {
           ) : (
             <ul className="-mx-2 mt-3 max-h-[312px] space-y-0.5 overflow-y-auto">
               {atencao.map((i) => (
-                <li key={i.chave}>
+                <li key={i.chave} data-entra>
                   <Link href={i.href} className="flex min-h-[52px] items-center gap-3 rounded-[10px] px-2 py-2 transition-colors duration-150 hover:bg-surface-2">
                     <Icone3D nome={i.icone} tamanho={32} />
                     <span className="min-w-0 flex-1">
@@ -211,17 +255,14 @@ export default async function VisaoGeralPage() {
             </ul>
           )}
         </Cartao>
-      </div>
 
-      {/* vencimentos + sites + funil */}
-      <div className="mt-3 grid gap-3 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
-        <Cartao rotulo="Próximos vencimentos" icone="relogio" extra={<p className="mt-1 text-[13px] text-ink-3">próximos 30 dias</p>} className="lg:row-span-2 xl:row-span-1">
+        <Cartao rotulo="Próximos vencimentos" icone="relogio" extra={<p className="mt-1 text-[13px] text-ink-3">próximos 30 dias</p>}>
           {porDia.size === 0 ? (
             <p className="mt-6 rounded-[var(--radius)] bg-surface-2 px-4 py-8 text-center text-[14px] text-ink-2">Nenhuma cobrança pendente nos próximos 30 dias.</p>
           ) : (
             <ol className="mt-4 space-y-4">
               {[...porDia.entries()].slice(0, 7).map(([dia, itens]) => (
-                <li key={dia} className="grid grid-cols-[52px_minmax(0,1fr)] gap-3">
+                <li key={dia} data-entra className="grid grid-cols-[52px_minmax(0,1fr)] gap-3">
                   <div className={`flex h-[52px] flex-col items-center justify-center rounded-[10px] ${dia === hoje ? "bg-primary text-on-primary" : "bg-surface-2"}`}>
                     <span className="num text-[18px] font-semibold leading-none">{Number(dia.slice(8))}</span>
                     <span className={`mt-0.5 text-[11px] ${dia === hoje ? "" : "text-ink-3"}`}>{prazoRelativo(dia, hoje) === "hoje" ? "hoje" : diaSemana(dia).slice(0, 3)}</span>
@@ -252,7 +293,10 @@ export default async function VisaoGeralPage() {
             <Icone nome="seta" className="size-4" />
           </Link>
         </Cartao>
+      </div>
 
+      {/* sites + funil + clientes */}
+      <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         <Cartao rotulo="Sites" icone="globo" href="/sites">
           {monitorados.length === 0 ? (
             <p className="mt-4 text-[14px] text-ink-2">Nenhum site monitorado ainda.</p>
@@ -315,8 +359,8 @@ export default async function VisaoGeralPage() {
           </ul>
         </Cartao>
 
-        <Cartao rotulo="Clientes ativos" icone="clientes" href="/clientes" className="xl:col-start-2 xl:col-span-2">
-          <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+        <Cartao rotulo="Clientes ativos" icone="clientes" href="/clientes">
+          <div className="mt-3 flex flex-col gap-4">
             <p className="flex items-baseline gap-2">
               <span className="num text-[30px] font-semibold leading-none sm:text-[34px]">{ativos}</span>
               <span className="text-[14px] text-ink-2">de {plural(clientes.length, "cliente cadastrado", "clientes cadastrados")}</span>

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { LinhaCobranca, type CobrancaComCliente } from "@/components/financeiro/LinhaCobranca";
+import { BarrasDuplas, GraficoLinha } from "@/components/graficos/kit";
 import { Icone } from "@/components/Icone";
 import { Abas, Avatar, Cartao, LinkBotao, Numero, Selo, Vazio } from "@/components/ui";
-import { brl, brlCurto, brlRedondo, dataCurta, diaSemana, fimMes, hojeISO, inicioMes, mesAno, parteData, plural, somarMeses } from "@/lib/format";
+import { brl, brlCurto, brlRedondo, dataCurta, diaSemana, fimMes, hojeISO, inicioMes, mesAno, mesCurto, parteData, plural, somarMeses } from "@/lib/format";
 import { lerSettings } from "@/lib/marca";
 import { requireAdmin } from "@/lib/supabase/admin-guard";
 import { situacao, type Contrato } from "@/lib/types";
@@ -21,14 +22,18 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: P
   const ini = mes;
   const fim = fimMes(mes);
 
-  const [s, doMesR, atrasadasR, pagosMesR, contratosR] = await Promise.all([
+  const [s, doMesR, atrasadasR, pagosMesR, fluxoR, mrrR, contratosR] = await Promise.all([
     lerSettings(),
     supabase.from("charges").select("*, clients(id, name, whatsapp, photo_url)").gte("due_date", ini).lte("due_date", fim).order("due_date").order("created_at"),
     supabase.from("charges").select("*, clients(id, name, whatsapp, photo_url)").eq("status", "pendente").lt("due_date", hoje).order("due_date"),
     supabase.from("charges").select("amount_cents").eq("status", "pago").gte("paid_at", ini).lte("paid_at", fim),
+    ver === "lista" ? supabase.rpc("fluxo_caixa", { p_antes: 5, p_depois: 1 }) : Promise.resolve({ data: [] }),
+    ver === "lista" ? supabase.rpc("mrr_mensal", { p_meses: 12 }) : Promise.resolve({ data: [] }),
     ver === "mensalidades" ? supabase.from("contracts").select("*, clients(id, name, photo_url, status), sites(name)").order("due_day") : Promise.resolve({ data: [] }),
   ]);
   const doMes = (doMesR.data ?? []) as CobrancaComCliente[];
+  const fluxo = (fluxoR.data ?? []) as { mes: string; previsto_cents: number; recebido_cents: number }[];
+  const mrr = (mrrR.data ?? []) as { mes: string; mrr_cents: number; mensalidades: number }[];
   const atrasadas = (atrasadasR.data ?? []) as CobrancaComCliente[];
   const validas = doMes.filter((c) => c.status !== "cancelada");
   const totalMes = validas.reduce((t, c) => t + c.amount_cents, 0);
@@ -107,6 +112,34 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: P
               {brlRedondo(totalAtraso)}
             </Numero>
             <p className="mt-1.5 text-[12.5px] text-ink-3">{atrasadas.length ? plural(atrasadas.length, "cobrança", "cobranças") : "nada atrasado"}</p>
+          </Cartao>
+        </div>
+      )}
+
+      {ver === "lista" && (
+        <div className="mb-5 grid gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+          <Cartao rotulo="Fluxo de caixa" icone="moedas" extra={<p className="mt-1 text-[13px] text-ink-3">previsto pelos vencimentos x o que entrou de fato</p>}>
+            <div className="mt-5">
+              <BarrasDuplas
+                titulo="Fluxo de caixa por mês"
+                nomeA="Previsto"
+                nomeB="Recebido"
+                eixo="brl"
+                altura={170}
+                pares={fluxo.map((f) => ({ rotulo: mesCurto(f.mes), a: Number(f.previsto_cents), b: Number(f.recebido_cents), textoA: brl(Number(f.previsto_cents)), textoB: brl(Number(f.recebido_cents)), destaque: f.mes === inicioMes(hoje) }))}
+              />
+            </div>
+          </Cartao>
+          <Cartao rotulo="Receita recorrente (MRR)" icone="grafico" extra={<p className="mt-1 text-[13px] text-ink-3">soma das mensalidades valendo no fim de cada mês</p>}>
+            <div className="mt-5">
+              <GraficoLinha
+                titulo="Evolução da receita recorrente"
+                eixo="brl"
+                altura={170}
+                pontos={mrr.map((m) => ({ rotulo: mesAno(m.mes), valor: Number(m.mrr_cents), texto: brl(Number(m.mrr_cents)), detalhe: `${m.mensalidades} mensalidades` }))}
+                rotulosEixoX={mrr.length ? [mesCurto(mrr[0].mes), mesCurto(mrr[Math.floor(mrr.length / 2)].mes), mesCurto(mrr[mrr.length - 1].mes)] : []}
+              />
+            </div>
           </Cartao>
         </div>
       )}

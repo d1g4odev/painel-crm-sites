@@ -27,7 +27,7 @@ export function LinhaCobranca({ c, hoje, s, mostrarCliente = true }: { c: Cobran
         : `${sit === "atrasado" ? "Venceu" : "Vence"} ${prazoRelativo(c.due_date, hoje)} · ${dataCurta(c.due_date)}`;
 
   return (
-    <li className={`grid gap-3 px-4 py-3.5 sm:px-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-start ${sit === "cancelada" ? "opacity-60" : ""}`}>
+    <li data-entra className={`grid gap-3 px-4 py-3.5 sm:px-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-start ${sit === "cancelada" ? "opacity-60" : ""}`}>
       <div className="flex min-w-0 flex-wrap items-start gap-x-3 max-md:gap-y-0">
         {mostrarCliente && c.clients && <Avatar nome={c.clients.name} foto={c.clients.photo_url} tamanho={36} className="mt-0.5" />}
         <div className="min-w-0 flex-1">

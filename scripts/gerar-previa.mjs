@@ -49,7 +49,7 @@ fs.mkdirSync(path.join(SAIDA, "img", "icones-3d"), { recursive: true });
 // Sem scripts na prévia, fazemos a troca aqui.
 function encaixarStreaming(html) {
   for (;;) {
-    const abre = html.match(/<div hidden id="S:(\d+)">/);
+    const abre = html.match(/<div hidden id="S:([0-9a-z]+)">/);
     if (!abre) return html;
     const id = abre[1];
     const ini = abre.index;
@@ -62,6 +62,13 @@ function encaixarStreaming(html) {
     const fim = tag.lastIndex;
     const conteudo = html.slice(i, fim - "</div>".length);
     html = html.slice(0, ini) + html.slice(fim);
+    // trecho de segmento: <template id="P:n"></template> vira o conteúdo
+    const segmento = `<template id="P:${id}"></template>`;
+    if (html.includes(segmento)) {
+      html = html.replace(segmento, () => conteudo);
+      continue;
+    }
+    // bloco com esqueleto de carregamento: troca o esqueleto pelo conteúdo
     const marca = `<template id="B:${id}"></template>`;
     const a = html.indexOf(marca);
     if (a === -1) continue;
@@ -92,6 +99,10 @@ for (const [arquivo, rota, titulo] of PAGINAS) {
     .replace(/<input type="hidden" name="\$ACTION[^>]*>/g, "")
     .replace(/<template[^>]*><\/template>/g, "")
     .replace(/ action="[^"]*"/g, ' action="#"')
+    // o brilho dos ícones 3D usa mask-image, que o navegador bloqueia em arquivo aberto com dois cliques
+    // (file://). Na prévia ele sai; o resto do ícone fica igual.
+    .replace(/;?--mascara:url\([^)]*\)/g, "")
+    .replace(/<span class="i3d-brilho"><\/span>/g, "")
     .replace(/src="\/icones-3d\/([^"]+)"/g, (_, nome) => {
       icones.add(nome);
       return `src="img/icones-3d/${nome}"`;
@@ -114,11 +125,13 @@ const FONTE = /url\((?:\/_next\/static|\.\.)\/media\/([^)]+)\)/g;
 for (const [, nome] of css.matchAll(FONTE)) {
   fs.writeFileSync(path.join(SAIDA, "assets", "fonts", nome), await baixar(`/_next/static/media/${nome}`, true));
 }
-css = css.replace(FONTE, "url(fonts/$1)");
+css = css.replace(FONTE, "url(fonts/$1)").replace(/url\(\/textura\//g, "url(../img/textura/");
 fs.writeFileSync(path.join(SAIDA, "assets", "app.css"), css);
 
 for (const nome of new Set([...icones, ...fs.readdirSync(path.join(RAIZ, "public", "icones-3d")).filter((f) => f.endsWith(".webp"))])) {
   fs.copyFileSync(path.join(RAIZ, "public", "icones-3d", nome), path.join(SAIDA, "img", "icones-3d", nome));
 }
 fs.copyFileSync(path.join(RAIZ, "src", "app", "icon.svg"), path.join(SAIDA, "img", "icon.svg"));
+fs.mkdirSync(path.join(SAIDA, "img", "textura"), { recursive: true });
+fs.copyFileSync(path.join(RAIZ, "public", "textura", "grao.png"), path.join(SAIDA, "img", "textura", "grao.png"));
 console.log("Prévia gerada em previa/. Abra previa/index.html.");

@@ -1,11 +1,19 @@
 /**
  * Ícones 3D do painel (arquivos em public/icones-3d/<nome>.webp, 256 px, fundo transparente).
  *
- * Para trocar o conjunto inteiro: substitua os arquivos mantendo os MESMOS nomes, ou mude o caminho
- * em PASTA abaixo. Para usar outro arquivo num lugar só, mude o nome no mapa ICONES_3D.
- * O componente usa só os nomes deste mapa; nenhum outro lugar do código conhece os arquivos.
+ * TUDO sobre os ícones 3D fica neste arquivo:
+ * - ICONES_3D: nome usado no código -> arquivo. Para trocar o conjunto inteiro, substitua os arquivos
+ *   mantendo os mesmos nomes, ou mude PASTA/EXTENSAO.
+ * - ANIMACOES: o que cada ícone faz quando o mouse passa por cima (os movimentos estão em globals.css,
+ *   procure por "i3d-"). Ícone fora da lista usa o pulinho padrão.
+ * - ANIMAR_PADRAO: false desliga flutuação, brilho e inclinação no painel inteiro (útil se você
+ *   trocar por ícones que já são animados, como WebP/GIF animado).
+ *
+ * Quem pede "menos movimento" no sistema não vê nenhuma animação (regra em globals.css).
  */
 const PASTA = "/icones-3d";
+const EXTENSAO = "webp";
+const ANIMAR_PADRAO = true;
 
 export const ICONES_3D = {
   moedas: "moedas",
@@ -44,17 +52,41 @@ export const ICONES_3D = {
 
 export type NomeIcone3D = keyof typeof ICONES_3D;
 
-export function Icone3D({ nome, tamanho = 48, className = "" }: { nome: NomeIcone3D; tamanho?: number; className?: string }) {
+/** Animação ao passar o mouse. Opções: pulo, girar-y, badalar, virar, decolar, rodar, pulsar, tremer, estalar, crescer. */
+export const ANIMACOES: Partial<Record<NomeIcone3D, string>> = {
+  moedas: "girar-y",
+  cartao: "girar-y",
+  globo: "girar-y",
+  sino: "badalar",
+  ampulheta: "virar",
+  foguete: "decolar",
+  engrenagem: "rodar",
+  alerta: "pulsar",
+  raio: "pulsar",
+  relogio: "tremer",
+  cofre: "tremer",
+  check: "estalar",
+  trofeu: "estalar",
+  estrela: "estalar",
+  grafico: "crescer",
+};
+
+/** Atraso diferente por ícone, para não flutuarem todos juntos. */
+const atraso = (nome: string) => `${-([...nome].reduce((t, c) => t + c.charCodeAt(0), 0) % 50) / 10}s`;
+
+export function Icone3D({ nome, tamanho = 48, className = "", animar = ANIMAR_PADRAO }: { nome: NomeIcone3D; tamanho?: number; className?: string; animar?: boolean }) {
+  const src = `${PASTA}/${ICONES_3D[nome]}.${EXTENSAO}`;
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- ícone estático pequeno, já otimizado (WebP)
-    <img
-      src={`${PASTA}/${ICONES_3D[nome]}.webp`}
-      alt=""
-      width={tamanho}
-      height={tamanho}
-      decoding="async"
-      draggable={false}
-      className={`icone-3d pointer-events-none shrink-0 select-none ${className}`}
-    />
+    <span
+      className={`i3d pointer-events-none select-none ${className}`}
+      data-i3d={ANIMACOES[nome] ?? "pulo"}
+      data-animar={animar ? "" : undefined}
+      style={{ width: tamanho, height: tamanho, "--atraso": atraso(nome), "--mascara": `url(${src})` } as React.CSSProperties}
+      aria-hidden="true"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- ícone estático pequeno, já otimizado (WebP) */}
+      <img src={src} alt="" width={tamanho} height={tamanho} decoding="async" draggable={false} className="icone-3d" />
+      {animar && <span className="i3d-brilho" />}
+    </span>
   );
 }

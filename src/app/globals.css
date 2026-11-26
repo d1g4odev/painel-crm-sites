@@ -428,3 +428,198 @@ summary {
 summary::-webkit-details-marker {
   display: none;
 }
+
+/* ===================================================================== fundo com textura */
+/* Gradiente bem suave puxado da cor da marca + grão fino (tile de 8 KB). Fica atrás de tudo, fixo. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    url(/textura/grao.png),
+    radial-gradient(60rem 36rem at 12% -8%, color-mix(in oklab, var(--brand) 9%, transparent), transparent 70%),
+    radial-gradient(48rem 30rem at 100% 0%, color-mix(in oklab, var(--brand) 5%, transparent), transparent 65%);
+  background-size: 128px 128px, auto, auto;
+  opacity: var(--textura, 1);
+}
+body::before {
+  --textura: 0.7;
+}
+[data-theme="dark"] body::before {
+  --textura: 1;
+}
+
+/* ===================================================================== ícones 3D vivos */
+/*
+ * Estrutura (ver components/Icone3D.tsx):
+ *   <span class="i3d" data-i3d="sino"> <img> <span class="i3d-brilho"> </span>
+ * - parado: flutua devagar e um brilho passa de tempos em tempos (só sobre o desenho do ícone);
+ * - mouse em cima do cartão: inclina na direção do cursor (--rx/--ry, definidos em AnimadorIcones)
+ *   e toca a animação do preset (data-i3d).
+ */
+.i3d {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  transform: perspective(420px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.i3d > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.i3d[data-animar] > img {
+  animation: i3d-flutuar 5.2s ease-in-out var(--atraso, 0s) infinite;
+  transform-origin: 50% 60%;
+}
+.i3d-brilho {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask: var(--mascara) center / contain no-repeat;
+  mask: var(--mascara) center / contain no-repeat;
+  background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.55) 50%, transparent 62%);
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  mix-blend-mode: soft-light;
+  animation: i3d-brilho 8s ease-in-out calc(var(--atraso, 0s) + 1.5s) infinite;
+}
+@keyframes i3d-flutuar {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(-1.5deg); }
+}
+@keyframes i3d-brilho {
+  0%, 70% { background-position: 130% 0; }
+  85%, 100% { background-position: -30% 0; }
+}
+
+/* animação de quando o mouse entra (presets por ícone) */
+:is(.card, a, li):hover .i3d[data-animar] > img,
+.i3d[data-animar]:hover > img {
+  animation: var(--i3d-hover, i3d-pulo) 820ms cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+}
+.i3d[data-i3d="girar-y"] { --i3d-hover: i3d-girar-y; }
+.i3d[data-i3d="badalar"] { --i3d-hover: i3d-badalar; }
+.i3d[data-i3d="virar"] { --i3d-hover: i3d-virar; }
+.i3d[data-i3d="decolar"] { --i3d-hover: i3d-decolar; }
+.i3d[data-i3d="rodar"] { --i3d-hover: i3d-rodar; }
+.i3d[data-i3d="pulsar"] { --i3d-hover: i3d-pulsar; }
+.i3d[data-i3d="tremer"] { --i3d-hover: i3d-tremer; }
+.i3d[data-i3d="estalar"] { --i3d-hover: i3d-estalar; }
+.i3d[data-i3d="crescer"] { --i3d-hover: i3d-crescer; }
+.i3d[data-i3d="pulo"] { --i3d-hover: i3d-pulo; }
+
+@keyframes i3d-pulo {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-7px) scale(1.06); }
+  65% { transform: translateY(1px) scale(0.98); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes i3d-girar-y {
+  0% { transform: perspective(300px) rotateY(0) translateY(0); }
+  50% { transform: perspective(300px) rotateY(180deg) translateY(-5px); }
+  100% { transform: perspective(300px) rotateY(360deg) translateY(0); }
+}
+@keyframes i3d-badalar {
+  0%, 100% { transform: rotate(0); transform-origin: 50% 8%; }
+  15% { transform: rotate(14deg); transform-origin: 50% 8%; }
+  32% { transform: rotate(-11deg); transform-origin: 50% 8%; }
+  50% { transform: rotate(7deg); transform-origin: 50% 8%; }
+  68% { transform: rotate(-4deg); transform-origin: 50% 8%; }
+  84% { transform: rotate(2deg); transform-origin: 50% 8%; }
+}
+@keyframes i3d-virar {
+  0% { transform: rotate(0); }
+  60% { transform: rotate(190deg); }
+  80% { transform: rotate(175deg); }
+  100% { transform: rotate(180deg); }
+}
+@keyframes i3d-decolar {
+  0% { transform: translate(0, 0) rotate(0); }
+  45% { transform: translate(3px, -10px) rotate(6deg); }
+  100% { transform: translate(0, 0) rotate(0); }
+}
+@keyframes i3d-rodar {
+  0% { transform: rotate(0); }
+  100% { transform: rotate(180deg); }
+}
+@keyframes i3d-pulsar {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.14); }
+  50% { transform: scale(0.97); }
+  75% { transform: scale(1.08); }
+}
+@keyframes i3d-tremer {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-8deg); }
+  40% { transform: rotate(7deg); }
+  60% { transform: rotate(-4deg); }
+  80% { transform: rotate(2deg); }
+}
+@keyframes i3d-estalar {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.18) rotate(-4deg); }
+  60% { transform: scale(0.95) rotate(2deg); }
+  100% { transform: scale(1); }
+}
+@keyframes i3d-crescer {
+  0% { transform: scaleY(1); transform-origin: 50% 90%; }
+  30% { transform: scaleY(0.82); transform-origin: 50% 90%; }
+  65% { transform: scaleY(1.1); transform-origin: 50% 90%; }
+  100% { transform: scaleY(1); transform-origin: 50% 90%; }
+}
+
+/* ===================================================================== entradas */
+/*
+ * O <html> só ganha data-anima quando há JavaScript e a pessoa não pediu menos movimento
+ * (script curto no layout). Sem isso, nada fica escondido: a prévia estática e quem usa
+ * "reduzir movimento" veem tudo direto. O AnimadorEntrada revela cada [data-entra] com GSAP.
+ */
+[data-anima] [data-entra]:not([data-visto]) {
+  opacity: 0;
+  animation: entra-seguranca 0s 2.5s forwards; /* se o JS falhar, aparece sozinho */
+}
+@keyframes entra-seguranca {
+  to { opacity: 1; }
+}
+
+/* ===================================================================== micro-interações */
+@layer components {
+  .btn-primary,
+  .btn-whatsapp {
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.16) inset, 0 1px 2px color-mix(in oklab, var(--brand) 30%, transparent);
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.97);
+    transition-duration: 80ms;
+  }
+  a.card,
+  .card[data-elevar] {
+    transition: border-color 150ms, transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms;
+  }
+  a.card:hover,
+  .card[data-elevar]:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-pop);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .i3d,
+  .i3d > img,
+  .i3d-brilho {
+    animation: none !important;
+    transform: none !important;
+  }
+  .btn:hover:not(:disabled),
+  a.card:hover {
+    transform: none;
+  }
+}

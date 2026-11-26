@@ -1,7 +1,18 @@
+"use client";
 /**
  * Ícones de traço (SVG) do painel: menus, botões, avisos. Para os ícones 3D dos cartões, veja Icone3D.tsx.
  * Todos em 24x24, traço 1.75, cor herdada do texto (currentColor).
+ *
+ * ANIMADOS (logo abaixo) é o único lugar para mexer nas microanimações: cada ícone animado é desenhado
+ * em partes e cada parte diz o que faz. A animação toca quando o mouse ou o foco do teclado entra no link
+ * ou botão em volta do ícone (não precisa mudar a tela), e uma vez quando o item do menu fica ativo.
+ * Quem pede "menos movimento" no sistema não vê animação nenhuma.
+ *
+ * Desenhos próprios; alguns adaptados do Lucide (licença ISC, https://lucide.dev).
  */
+import { domAnimation, LazyMotion, m, useReducedMotion, type TargetAndTransition } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+
 const PATHS = {
   inicio: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",
   clientes: "M16 19v-1.5A3.5 3.5 0 0 0 12.5 14h-5A3.5 3.5 0 0 0 4 17.5V19M10 10.5a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5M20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.15a3.25 3.25 0 0 1 0 6.2",
@@ -45,20 +56,186 @@ const PATHS = {
 
 export type NomeIcone = keyof typeof PATHS;
 
-export function Icone({ nome, className = "size-5", titulo }: { nome: NomeIcone; className?: string; titulo?: string }) {
+/* ------------------------------------------------------------------ microanimações */
+
+type Parte = { d: string; anim?: TargetAndTransition; origem?: string };
+type Animado = { partes: Parte[]; todo?: TargetAndTransition };
+
+/** Edite aqui: o que cada ícone faz. Valores em keyframes ([início, meio, fim]); o fim volta ao normal. */
+const ANIMADOS: Partial<Record<NomeIcone, Animado>> = {
+  inicio: {
+    partes: [
+      { d: "M3 10.5 12 3l9 7.5", anim: { y: [0, -2.4, 0.5, 0] } }, // o telhado pula
+      { d: "M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9" },
+      { d: "M10 21v-6h4v6" },
+    ],
+  },
+  clientes: {
+    partes: [
+      { d: "M16 19v-1.5A3.5 3.5 0 0 0 12.5 14h-5A3.5 3.5 0 0 0 4 17.5V19M10 10.5a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5", anim: { y: [0, -1.5, 0] } },
+      { d: "M20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.15a3.25 3.25 0 0 1 0 6.2", anim: { x: [0, 1.6, 0], rotate: [0, 10, 0] }, origem: "0% 100%" }, // a pessoa de trás acena
+    ],
+  },
+  sites: {
+    todo: { rotate: [0, -14, 0] },
+    partes: [
+      { d: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18" },
+      { d: "M3.5 9h17M3.5 15h17" },
+      { d: "M12 3c2.3 2.4 3.5 5.4 3.5 9s-1.2 6.6-3.5 9c-2.3-2.4-3.5-5.4-3.5-9S9.7 5.4 12 3", anim: { scaleX: [1, 0.25, 1] } }, // o meridiano gira
+    ],
+  },
+  financeiro: {
+    partes: [
+      { d: "M7 4.5h11.5A2.5 2.5 0 0 1 21 7v7.5" },
+      { d: "M3 9.5A2.5 2.5 0 0 1 5.5 7h10A2.5 2.5 0 0 1 18 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-10A2.5 2.5 0 0 1 3 16.5zM3 11.5h15M6.5 15.5h3", anim: { x: [0, -2, 0], y: [0, 1.6, 0] } }, // o cartão escorrega
+    ],
+  },
+  vendas: {
+    partes: [
+      { d: "M4 5h4v14H4z", anim: { scaleY: [1, 0.6, 1] }, origem: "50% 0%" }, // as colunas trocam de altura
+      { d: "M10 5h4v9h-4z", anim: { scaleY: [1, 1.5, 1] }, origem: "50% 0%" },
+      { d: "M16 5h4v5h-4z", anim: { scaleY: [1, 2.3, 1] }, origem: "50% 0%" },
+    ],
+  },
+  config: { partes: [{ d: PATHS.config, anim: { rotate: 90 } }] }, // a engrenagem gira 90 graus
+  sol: {
+    partes: [
+      { d: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8" },
+      { d: "M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4", anim: { scale: [1, 1.18, 1], rotate: [0, 25, 0] } },
+    ],
+  },
+  lua: { partes: [{ d: PATHS.lua, anim: { rotate: [0, -16, 10, 0] } }] },
+  sistema: { partes: [{ d: "M4 5h16v11H4z", anim: { y: [0, -1.4, 0] } }, { d: "M8 20h8M12 16v4" }] },
+  sair: { partes: [{ d: "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" }, { d: "M10 17l5-5-5-5M15 12H3", anim: { x: [0, 3, 0] } }] },
+  mais: { partes: [{ d: PATHS.mais, anim: { rotate: 90 } }] },
+  atualizar: { partes: [{ d: PATHS.atualizar, anim: { rotate: [0, 360] } }] },
+  baixar: { partes: [{ d: "M12 4v11M7 10l5 5 5-5", anim: { y: [0, 2.6, 0] } }, { d: "M5 20h14" }] },
+  enviar: { partes: [{ d: "M12 20V9M7 14l5-5 5 5", anim: { y: [0, -2.6, 0] } }, { d: "M5 4h14" }] },
+  seta: { partes: [{ d: PATHS.seta, anim: { x: [0, 3, 0] } }] },
+  voltar: { partes: [{ d: PATHS.voltar, anim: { x: [0, -3, 0] } }] },
+  externo: { partes: [{ d: "M14 4h6v6M20 4l-9 9", anim: { x: [0, 1.6, 0], y: [0, -1.6, 0] } }, { d: "M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" }] },
+  editar: { partes: [{ d: PATHS.editar, anim: { rotate: [0, -12, 6, 0] }, origem: "0% 100%" }] },
+  check: { partes: [{ d: PATHS.check, anim: { pathLength: [0, 1] } }] },
+  lixo: {
+    partes: [
+      { d: "M4 7h16M9 7V4h6v3", anim: { y: [0, -1.8, 0], rotate: [0, -8, 0] } }, // a tampa levanta
+      { d: "M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12" },
+    ],
+  },
+  usuario: { partes: [{ d: PATHS.usuario, anim: { y: [0, -1.4, 0] } }] },
+  calendario: { partes: [{ d: "M7 3v3M17 3v3", anim: { y: [0, -1.4, 0] } }, { d: "M4 8.5h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1" }] },
+};
+
+const TRANSICAO = { duration: 0.45, ease: [0.22, 1, 0.36, 1] as const };
+
+/** Valor "parado" de cada propriedade animada. */
+function repouso(anim?: TargetAndTransition): TargetAndTransition {
+  const r: Record<string, number> = {};
+  for (const [k, v] of Object.entries(anim ?? {})) {
+    // listas de keyframes já terminam no desenho normal (ex.: girar 360); valor solto volta ao neutro
+    if (Array.isArray(v)) r[k] = v[v.length - 1] as number;
+    else r[k] = ["scale", "scaleX", "scaleY", "pathLength"].includes(k) ? 1 : 0;
+  }
+  return { ...r, transition: { duration: 0.3 } };
+}
+
+const SELETOR_PAI = "a, button, summary, label, [role='tab'], [role='radio']";
+
+/** Liga a animação quando o mouse ou o foco entra no link/botão em volta (ou quando `tocar` vira true). */
+function useAtivoPai(ref: React.RefObject<SVGSVGElement | null>, ligado: boolean, tocar?: boolean) {
+  const [ativo, setAtivo] = useState(false);
+  const reduzir = useReducedMotion();
+  useEffect(() => {
+    if (!ligado || reduzir) return;
+    const pai = ref.current?.closest<HTMLElement>(SELETOR_PAI);
+    if (!pai) return;
+    const on = () => setAtivo(true);
+    const off = () => setAtivo(false);
+    pai.addEventListener("pointerenter", on);
+    pai.addEventListener("pointerleave", off);
+    pai.addEventListener("focusin", on);
+    pai.addEventListener("focusout", off);
+    return () => {
+      pai.removeEventListener("pointerenter", on);
+      pai.removeEventListener("pointerleave", off);
+      pai.removeEventListener("focusin", on);
+      pai.removeEventListener("focusout", off);
+    };
+  }, [ref, ligado, reduzir]);
+  useEffect(() => {
+    if (!ligado || reduzir || !tocar) return;
+    const a = setTimeout(() => setAtivo(true), 60);
+    const b = setTimeout(() => setAtivo(false), 700);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+  }, [tocar, ligado, reduzir]);
+  return ativo;
+}
+
+export function Icone({ nome, className = "size-5", titulo, animado = true, tocar }: { nome: NomeIcone; className?: string; titulo?: string; animado?: boolean; tocar?: boolean }) {
+  const ref = useRef<SVGSVGElement>(null);
+  const def = animado ? ANIMADOS[nome] : undefined;
+  const ativo = useAtivoPai(ref, !!def, tocar);
+  const comuns = {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.75,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    className,
+    "aria-hidden": titulo ? undefined : true,
+    role: titulo ? "img" : undefined,
+  };
+
+  if (!def)
+    return (
+      <svg ref={ref} {...comuns}>
+        {titulo && <title>{titulo}</title>}
+        <path d={PATHS[nome]} />
+      </svg>
+    );
+
+  const estado = ativo ? "hover" : "idle";
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden={titulo ? undefined : true} role={titulo ? "img" : undefined}>
-      {titulo && <title>{titulo}</title>}
-      <path d={PATHS[nome]} />
-    </svg>
+    <LazyMotion features={domAnimation}>
+      <m.svg ref={ref} {...comuns} initial={false} animate={estado} style={{ overflow: "visible" }}>
+        {titulo && <title>{titulo}</title>}
+        <m.g variants={{ idle: repouso(def.todo), hover: { ...def.todo, transition: TRANSICAO } }} style={{ transformBox: "view-box", transformOrigin: "50% 50%" }}>
+          {def.partes.map((p, i) => (
+            <m.path
+              key={i}
+              d={p.d}
+              variants={p.anim ? { idle: repouso(p.anim), hover: { ...p.anim, transition: TRANSICAO } } : undefined}
+              style={{ transformBox: "fill-box", transformOrigin: p.origem ?? "50% 50%" }}
+            />
+          ))}
+        </m.g>
+      </m.svg>
+    </LazyMotion>
   );
 }
 
-/** Logo do WhatsApp (preenchido). */
+/** Logo do WhatsApp (preenchido). Balança de leve quando o botão recebe o mouse ou o foco. */
 export function IconeWhatsApp({ className = "size-5" }: { className?: string }) {
+  const ref = useRef<SVGSVGElement>(null);
+  const ativo = useAtivoPai(ref, true);
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2m5.8 14.08c-.24.68-1.42 1.3-1.95 1.34-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.83s.71-2 .96-2.28c.25-.27.55-.34.73-.34l.52.01c.17.01.39-.06.61.47.24.55.79 1.9.86 2.04.07.14.11.3.02.48-.09.18-.14.3-.27.46l-.41.48c-.14.14-.28.28-.12.56.16.27.71 1.18 1.53 1.91 1.05.94 1.94 1.23 2.21 1.37.27.14.43.11.59-.07.16-.18.68-.8.86-1.07.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.33" />
-    </svg>
+    <LazyMotion features={domAnimation}>
+      <m.svg
+        ref={ref}
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        className={className}
+        aria-hidden="true"
+        initial={false}
+        animate={ativo ? { rotate: [0, -14, 10, -6, 0], scale: [1, 1.08, 1] } : { rotate: 0, scale: 1 }}
+        transition={TRANSICAO}
+      >
+        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2m5.8 14.08c-.24.68-1.42 1.3-1.95 1.34-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.83s.71-2 .96-2.28c.25-.27.55-.34.73-.34l.52.01c.17.01.39-.06.61.47.24.55.79 1.9.86 2.04.07.14.11.3.02.48-.09.18-.14.3-.27.46l-.41.48c-.14.14-.28.28-.12.56.16.27.71 1.18 1.53 1.91 1.05.94 1.94 1.23 2.21 1.37.27.14.43.11.59-.07.16-.18.68-.8.86-1.07.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.33" />
+      </m.svg>
+    </LazyMotion>
   );
 }

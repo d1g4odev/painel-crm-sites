@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { BarrasChecagens } from "@/components/graficos/BarrasChecagens";
 import { Icone } from "@/components/Icone";
+import { BarrasHorizontais } from "@/components/graficos/kit";
 import { BotaoTestar } from "@/components/sites/BotaoTestar";
+import { SaudeSites } from "@/components/sites/SaudeSites";
+import type { ColunaSite } from "@/components/sites/tipos";
 import { Abas, Aviso, Cartao, LinkBotao, Numero, Selo, StatusSite, Vazio } from "@/components/ui";
 import { diasEntre, haQuanto, hojeISO, minutosDesde, pct, prazoRelativo } from "@/lib/format";
 import { requireAdmin } from "@/lib/supabase/admin-guard";
@@ -42,6 +45,9 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
   const dominios = sites.filter((x) => x.domain_expires_on && diasEntre(hoje, x.domain_expires_on) <= 30);
   const cronAtivo = !!ultimoCron.data && minutosDesde(ultimoCron.data.checked_at) < 20;
 
+  const colunas: ColunaSite[] = monitorados.map((x) => ({ id: x.id, nome: x.name, cliente: x.clients?.name ?? "", status: x.last_status, ms: x.last_response_ms, uptime30: uptime.get(x.id)?.uptime_30d ?? null }))
+    // fora do ar por último = fileira da frente da cena, para não sumir atrás das colunas altas
+    .sort((a, b) => (a.status === "down" ? 1 : 0) - (b.status === "down" ? 1 : 0));
   const lista = ver === "fora" ? fora : ver === "dominio" ? dominios : ver === "sem" ? sites.filter((x) => !x.monitor) : sites;
 
   return (
@@ -98,6 +104,46 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
             </Cartao>
           </div>
 
+          <section data-entra className="card mt-3 overflow-hidden">
+            <div className="grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+              <div className="relative border-line p-3 sm:p-5 lg:border-r">
+                <div className="flex items-start justify-between gap-3 px-2 pt-1">
+                  <div>
+                    <h2 className="text-[13.5px] font-medium text-ink-2">Saúde dos sites</h2>
+                    <p className="mt-1 text-[13px] text-ink-3">Cada coluna é um site. Altura: tempo de resposta. Passe o mouse para ver, clique para abrir.</p>
+                  </div>
+                </div>
+                <SaudeSites colunas={colunas} />
+                <ul className="flex flex-wrap gap-x-4 gap-y-1 px-2 text-[12.5px] text-ink-2">
+                  <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-good" aria-hidden="true" />No ar</li>
+                  <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-bad" aria-hidden="true" />Fora do ar</li>
+                  <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-line-2" aria-hidden="true" />Sem checagem</li>
+                </ul>
+              </div>
+              <div className="border-t border-line p-5 lg:border-t-0">
+                <h2 className="text-[13.5px] font-medium text-ink-2">Mais lentos agora</h2>
+                <div className="mt-4">
+                  <BarrasHorizontais
+                    titulo="Sites mais lentos"
+                    itens={[...noAr].sort((a, b) => (b.last_response_ms ?? 0) - (a.last_response_ms ?? 0)).slice(0, 5).map((x) => ({ rotulo: x.name, valor: x.last_response_ms ?? 0, texto: `${x.last_response_ms ?? 0} ms`, tom: (x.last_response_ms ?? 0) > 800 ? "ruim" : "marca" }))}
+                  />
+                </div>
+                {fora.length > 0 && (
+                  <div className="mt-5 rounded-[var(--radius)] bg-bad-bg px-3 py-2.5 text-[13.5px] text-bad">
+                    <p className="font-medium">Fora do ar agora</p>
+                    <ul className="mt-1 space-y-0.5">
+                      {fora.map((x) => (
+                        <li key={x.id}>
+                          <Link href={`/sites/${x.id}`} className="underline underline-offset-2">{x.name}</Link>: {x.last_error ?? "sem resposta"}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+
           <div className="mb-4 mt-5">
             <Abas
               rotulo="Filtrar sites"
@@ -120,7 +166,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
                 const u = uptime.get(x.id);
                 const dias = x.domain_expires_on ? diasEntre(hoje, x.domain_expires_on) : null;
                 return (
-                  <li key={x.id} className="grid gap-x-6 gap-y-3 px-4 py-4 sm:px-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1.3fr)_auto] lg:items-center">
+                  <li key={x.id} data-entra className="grid gap-x-6 gap-y-3 px-4 py-4 sm:px-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1.3fr)_auto] lg:items-center">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <Link href={`/sites/${x.id}`} className="truncate font-medium hover:underline">

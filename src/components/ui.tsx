@@ -7,7 +7,7 @@ import { Icone3D, type NomeIcone3D } from "./Icone3D";
 
 export function Cabecalho({ titulo, descricao, acoes, voltar }: { titulo: string; descricao?: React.ReactNode; acoes?: React.ReactNode; voltar?: { href: string; texto: string } }) {
   return (
-    <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between lg:mb-8">
+    <header data-entra className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between lg:mb-8">
       <div className="min-w-0">
         {voltar && (
           <Link href={voltar.href} className="-ml-1 mb-2 inline-flex min-h-[32px] items-center gap-1 rounded-md px-1 text-[13px] text-ink-3 hover:text-ink">
@@ -31,19 +31,19 @@ export function Cartao({ children, className = "", href, rotulo, icone, extra, i
         {rotulo && <h2 className="text-[13.5px] font-medium text-ink-2">{rotulo}</h2>}
         {extra}
       </div>
-      {icone && <Icone3D nome={icone} tamanho={52} className="-mr-1 -mt-1 size-10 sm:size-[52px]" />}
+      {icone && <Icone3D nome={icone} tamanho={52} className="-mr-1 -mt-1 max-sm:!size-10" />}
     </div>
   );
   const cls = `card p-5 ${className}`;
   if (href)
     return (
-      <Link href={href} id={id} className={cls}>
+      <Link href={href} id={id} className={cls} data-entra>
         {topo}
         {children}
       </Link>
     );
   return (
-    <section id={id} className={cls}>
+    <section id={id} className={cls} data-entra>
       {topo}
       {children}
     </section>

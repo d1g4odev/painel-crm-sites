@@ -51,9 +51,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 | `src/lib/types.ts` | Tipos, etapas do funil, formas de pagamento, `situacao()` (atrasado = pendente vencido) |
 | `src/components/ui.tsx` | Peças sem estado: `Cabecalho`, `Cartao`, `Numero`, `Selo`, `Vazio`, `Avatar`, `StatusSite`, `Aviso`, `Abas`, `Campo`, `LinkBotao` |
 | `src/components/Formulario.tsx` | `Formulario` (useActionState), `BotaoEnviar`, `BotaoConfirmar` (exclusão em dois passos), `CampoDinheiro` |
-| `src/components/Icone.tsx` / `Icone3D.tsx` | Ícones de traço (SVG) e ícones 3D (`public/icones-3d/<nome>.webp`, mapa único `ICONES_3D`) |
-| `src/components/graficos/` | `GraficoReceita` (barras 12 meses) e `BarrasChecagens` (últimas checagens) |
-| `supabase/migrations/0001..0005` | Base e acesso, clientes e vendas, sites e financeiro, monitoramento e cron, storage. Rodar em ordem |
+| `src/components/Icone.tsx` | Ícones de traço. `ANIMADOS` = microanimações (Motion, `LazyMotion`), disparadas pelo hover/foco do link ou botão pai; `tocar` toca uma vez (menu ativo); `animado={false}` desliga |
+| `src/components/Icone3D.tsx` | Ícones 3D (`public/icones-3d/<nome>.webp`): mapa `ICONES_3D`, presets de hover `ANIMACOES`, `ANIMAR_PADRAO`. Movimentos em `globals.css` (`i3d-`) |
+| `src/components/movimento/` | `AnimadorEntrada` (GSAP + MutationObserver revela todo `[data-entra]`), `AnimadorIcones` (inclinação 3D pelo cursor), `NumeroAnimado` (contagem) |
+| `src/components/sites/` | `SaudeSites` (escolhe 3D ou SVG), `Cidade3D` (Three.js/react-three-fiber, import dinâmico), `CidadeIsometrica` (SVG no servidor), `tipos.ts` |
+| `src/components/graficos/` | `kit.tsx` (GraficoBarras, BarrasHorizontais, Rosca, GraficoLinha, BarrasDuplas: SVG próprio, GSAP, dica, tabela oculta), `BarrasChecagens`, `LinhaIncidentes` |
+| `supabase/migrations/0001..0006` | Base e acesso, clientes e vendas, sites e financeiro, monitoramento e cron, storage, gráficos (agregações). Rodar em ordem |
 | `supabase/functions/monitorar/index.ts` | Edge Function (Deno) que testa os sites e avisa no Telegram |
 | `demo/seed-exemplo.sql` | Dados fictícios com datas relativas a hoje. `demo/prints/` é local e ignorado |
 | `previa/` | Prévia estática gerada por `scripts/gerar-previa.mjs`. Não é usada pelo app |
@@ -62,7 +65,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 `profiles` (só `admin`), `settings` (linha única `id = 1`), `clients`, `client_notes`, `leads`, `sites` (campos `last_*` preenchidos por gatilho), `contracts` (mensalidades), `charges` (cobranças; status `pendente|pago|cancelada`; atrasado é calculado), `site_checks`, `site_incidents`, `site_checks_daily`.
 
-Funções: `is_admin()`, `cadastro_aberto()`, `marca_publica()`, `hoje()`, `gerar_cobrancas(mes)`, `receita_mensal(meses)`, `converter_lead(id)`, `sites_uptime()`, `checagens_recentes(limite)`, `disparar_monitoramento()`, `limpar_checagens()`, `monitor_segredo_confere(segredo)`.
+Funções: `is_admin()`, `cadastro_aberto()`, `marca_publica()`, `hoje()`, `gerar_cobrancas(mes)`, `receita_mensal(meses)`, `converter_lead(id)`, `sites_uptime()`, `checagens_recentes(limite)`, `fluxo_caixa(antes, depois)`, `mrr_mensal(meses)`, `serie_resposta(site, periodo)`, `disparar_monitoramento()`, `limpar_checagens()`, `monitor_segredo_confere(segredo)`.
 
 Cron (`cron.job`): `monitorar-sites` (*/5), `gerar-cobrancas` (diário), `limpar-checagens` (diário). Segredos do monitoramento no Vault: `monitor_url`, `monitor_secret`. Telegram: segredos da função `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
 
@@ -76,10 +79,13 @@ Cron (`cron.job`): `monitorar-sites` (*/5), `gerar-cobrancas` (diário), `limpar
 - **Dinheiro sempre em centavos** (inteiro). Ler com `parseCentavos`, mostrar com `brl`/`brlRedondo`. Nunca `float` para dinheiro.
 - Datas sem hora são texto `AAAA-MM-DD` (use as funções de `format.ts`, que não sofrem com fuso).
 - Estados vazios ensinam o que fazer (componente `Vazio`). Exclusão sempre com `BotaoConfirmar`.
+- **Movimento:** entrada = `data-entra` no elemento (nada de animação própria por tela). Transições de 150 a 500 ms, só `transform`/`opacity` (nunca largura, altura, margem). Tudo precisa respeitar `prefers-reduced-motion` (o `<html>` só recebe `data-anima` sem ele). O conteúdo nunca depende de JavaScript para aparecer (a prévia estática não tem JS).
+- **Gráficos:** use o `kit.tsx`; páginas do servidor passam dados e nomes de formato (`eixo="brl"`), nunca funções. Agregação pesada vai para função SQL (a API corta em 1000 linhas).
+- **Peso:** biblioteca grande só com `next/dynamic` e só na tela que usa (ver `SaudeSites`).
 
 ## Cuidados (não quebre isto)
 
-1. **RLS é a segurança real.** Não desative RLS, não crie política `using (true)`, não use a chave secreta no front. Tabela nova = `enable row level security` + política `for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()))`. Mudança de banco = **migration nova numerada** (`0006_...sql`); nunca edite as que já rodaram em produção.
+1. **RLS é a segurança real.** Não desative RLS, não crie política `using (true)`, não use a chave secreta no front. Tabela nova = `enable row level security` + política `for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()))`. Mudança de banco = **migration nova numerada** (`0007_...sql`); nunca edite as que já rodaram em produção.
 2. **Um dono só.** O gatilho `handle_new_user` recusa contas depois da primeira. Não remova; não crie tela de cadastro que pule `cadastro_aberto()`.
 3. **2FA:** `is_admin()` exige `aal2` quando há fator verificado. Não contorne.
 4. **Server actions** começam com `assertAdmin()`, validam tudo no servidor (`lib/actions/util.ts`) e chamam `revalidar()`. Imagens só do bucket `marca` (`imagem()` confere a URL).

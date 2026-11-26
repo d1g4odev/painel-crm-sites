@@ -1,4 +1,5 @@
 "use client";
+import gsap from "gsap";
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { moverLead } from "@/lib/actions/vendas";
@@ -101,12 +102,18 @@ function CartaoLead({ lead, hoje, aoMover }: { lead: Lead; hoje: string; aoMover
   const wa = linkWhatsApp(lead.whatsapp);
   return (
     <li
+      data-entra
       draggable
       onDragStart={(ev) => {
         ev.dataTransfer.setData("text/plain", lead.id);
         ev.dataTransfer.effectAllowed = "move";
+        // retorno visual: o cartão "levanta" enquanto é arrastado
+        if (document.documentElement.hasAttribute("data-anima")) gsap.to(ev.currentTarget, { scale: 0.96, rotate: -1.5, opacity: 0.55, duration: 0.16, ease: "power2.out" });
       }}
-      className="group cursor-grab rounded-[10px] border border-line bg-surface p-3 shadow-[var(--shadow-pop)] active:cursor-grabbing"
+      onDragEnd={(ev) => {
+        gsap.to(ev.currentTarget, { scale: 1, rotate: 0, opacity: 1, duration: 0.22, ease: "power3.out", clearProps: "transform,opacity" });
+      }}
+      className="group cursor-grab rounded-[10px] border border-line bg-surface p-3 shadow-[var(--shadow-pop)] transition-[border-color,box-shadow] duration-150 hover:border-line-2 active:cursor-grabbing"
     >
       <div className="flex items-start justify-between gap-2">
         <Link href={`/vendas/${lead.id}`} className="min-w-0 hover:underline">

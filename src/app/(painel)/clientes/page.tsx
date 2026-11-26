@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Icone } from "@/components/Icone";
-import { Abas, Avatar, Cabecalho, LinkBotao, Selo, Vazio } from "@/components/ui";
-import { brl, hojeISO, telefone } from "@/lib/format";
+import { BarrasHorizontais } from "@/components/graficos/kit";
+import { NumeroAnimado } from "@/components/movimento/NumeroAnimado";
+import { Abas, Avatar, Cabecalho, Cartao, LinkBotao, Selo, Vazio } from "@/components/ui";
+import { brl, hojeISO, plural, telefone } from "@/lib/format";
 import { requireAdmin } from "@/lib/supabase/admin-guard";
 import type { ClienteStatus } from "@/lib/types";
 
@@ -34,6 +36,23 @@ export default async function ClientesPage({ searchParams }: { searchParams: Pro
   const todos = (data ?? []) as unknown as Linha[];
   const termo = q.trim().toLowerCase();
   const lista = todos.filter((c) => (status === "todos" || c.status === status) && (!termo || `${c.name} ${c.company} ${c.whatsapp}`.toLowerCase().includes(termo)));
+  // distribuição das mensalidades (só clientes ativos com mensalidade)
+  const comMensal = todos
+    .filter((c) => c.status === "ativo")
+    .map((c) => c.contracts.filter((k) => k.status === "ativo").reduce((t, k) => t + k.amount_cents, 0))
+    .filter((v) => v > 0);
+  const ticket = comMensal.length ? Math.round(comMensal.reduce((a, b) => a + b, 0) / comMensal.length) : 0;
+  const FAIXAS = [
+    { rotulo: "Até R$ 100", ate: 10000 },
+    { rotulo: "R$ 100 a 150", ate: 15000 },
+    { rotulo: "R$ 150 a 200", ate: 20000 },
+    { rotulo: "R$ 200 a 300", ate: 30000 },
+    { rotulo: "Acima de R$ 300", ate: Infinity },
+  ];
+  const faixas = FAIXAS.map((f, i) => {
+    const n = comMensal.filter((v) => v <= f.ate && (i === 0 || v > FAIXAS[i - 1].ate)).length;
+    return { rotulo: f.rotulo, valor: n, texto: String(n), sub: n === 1 ? "cliente" : "clientes" };
+  });
   const conta = (s: string) => todos.filter((c) => c.status === s).length;
   const href = (s: string) => `/clientes?${new URLSearchParams({ ...(q ? { q } : {}), ...(s !== "todos" ? { status: s } : {}) })}`;
 
@@ -65,6 +84,22 @@ export default async function ClientesPage({ searchParams }: { searchParams: Pro
         </div>
       ) : (
         <>
+          {faixas.some((f) => f.valor > 0) && (
+            <div className="mb-5 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+              <Cartao rotulo="Ticket médio" icone="carteira">
+                <p className="mt-3 text-[30px] font-semibold leading-none sm:text-[34px]">
+                  <NumeroAnimado valor={ticket} formato="brlRedondo" />
+                </p>
+                <p className="mt-2 text-[13px] text-ink-2">de mensalidade por cliente ativo, {plural(comMensal.length, "cliente pagando", "clientes pagando")}</p>
+              </Cartao>
+              <Cartao rotulo="Quanto cada cliente paga por mês" icone="moedas">
+                <div className="mt-4">
+                  <BarrasHorizontais titulo="Clientes por faixa de mensalidade" itens={faixas} />
+                </div>
+              </Cartao>
+            </div>
+          )}
+
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <Abas
               rotulo="Filtrar por situação"
@@ -101,7 +136,7 @@ export default async function ClientesPage({ searchParams }: { searchParams: Pro
                   const atraso = c.charges.filter((k) => k.status === "pendente" && k.due_date < hoje);
                   const fora = c.sites.filter((s) => s.monitor && s.last_status === "down").length;
                   return (
-                    <li key={c.id}>
+                    <li key={c.id} data-entra>
                       <Link href={`/clientes/${c.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors duration-150 hover:bg-surface-2 sm:px-5 md:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)_120px]">
                         <span className="flex min-w-0 items-center gap-3">
                           <Avatar nome={c.name} foto={c.photo_url} tamanho={40} />

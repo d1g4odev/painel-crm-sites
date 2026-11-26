@@ -29,7 +29,7 @@ export function NavLateral({ alertas }: { alertas: Partial<Record<string, number
               on ? "bg-surface font-medium text-ink shadow-[var(--shadow-pop)] ring-1 ring-line" : "text-ink-2 hover:bg-surface-2 hover:text-ink"
             }`}
           >
-            <Icone nome={i.icone} className={`size-[18px] ${on ? "text-primary-text" : "text-ink-3 group-hover:text-ink-2"}`} />
+            <Icone nome={i.icone} tocar={on} className={`size-[18px] ${on ? "text-primary-text" : "text-ink-3 group-hover:text-ink-2"}`} />
             <span className="flex-1">{i.nome}</span>
             {!!n && (
               <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-bad px-1.5 text-[11px] font-semibold text-white" aria-label={`${n} pedem atenção`}>
@@ -55,7 +55,7 @@ export function NavInferior({ alertas }: { alertas: Partial<Record<string, numbe
             <li key={i.href}>
               <Link href={i.href} aria-current={on ? "page" : undefined} className={`relative flex min-h-[58px] flex-col items-center justify-center gap-1 text-[11px] ${on ? "font-medium text-primary-text" : "text-ink-3"}`}>
                 <span className={`grid h-7 w-12 place-items-center rounded-full transition-colors duration-150 ${on ? "bg-primary-soft-2" : ""}`}>
-                  <Icone nome={i.icone} className="size-[19px]" />
+                  <Icone nome={i.icone} tocar={on} className="size-[19px]" />
                 </span>
                 {i.curto}
                 {!!n && <span className="absolute right-[calc(50%-22px)] top-2 size-2 rounded-full bg-bad ring-2 ring-surface" aria-label={`${n} pedem atenção`} />}

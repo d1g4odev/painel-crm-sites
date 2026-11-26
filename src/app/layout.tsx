@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { cookies } from "next/headers";
+import { AnimadorEntrada } from "@/components/movimento/AnimadorEntrada";
+import { AnimadorIcones } from "@/components/movimento/AnimadorIcones";
 import { lerMarca } from "@/lib/marca";
 import { corSobre } from "@/lib/tema";
 import "./globals.css";
@@ -25,6 +27,8 @@ export const viewport: Viewport = {
   ],
 };
 
+const SCRIPT_ANIMA = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.setAttribute("data-anima","")}catch(e){}`;
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [marca, c] = await Promise.all([lerMarca(), cookies()]);
   const tema = c.get("tema")?.value;
@@ -32,8 +36,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const estilo = { "--brand": marca.primary_color, "--on-brand": corSobre(marca.primary_color) } as React.CSSProperties;
 
   return (
-    <html lang="pt-BR" data-theme={dataTheme} style={estilo} className={`${GeistSans.variable} ${GeistMono.variable}`}>
-      <body className="min-h-dvh">{children}</body>
+    <html lang="pt-BR" data-theme={dataTheme} style={estilo} className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* liga as animações de entrada só com JavaScript e sem "reduzir movimento" (antes de pintar a tela) */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_ANIMA }} />
+      </head>
+      <body className="min-h-dvh">
+        {children}
+        <AnimadorEntrada />
+        <AnimadorIcones />
+      </body>
     </html>
   );
 }
