@@ -5,6 +5,8 @@ import { cookies } from "next/headers";
 import { AnimadorEntrada } from "@/components/movimento/AnimadorEntrada";
 import { AnimadorIcones } from "@/components/movimento/AnimadorIcones";
 import { Avisos } from "@/components/Avisos";
+import { BoasVindas } from "@/components/demo/BoasVindas";
+import { MODO_DEMO } from "@/lib/demo";
 import { lerMarca } from "@/lib/marca";
 import { corSobre } from "@/lib/tema";
 import "./globals.css";
@@ -47,6 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <AnimadorEntrada />
         <AnimadorIcones />
         <Avisos />
+        {MODO_DEMO && <BoasVindas />}
       </body>
     </html>
   );

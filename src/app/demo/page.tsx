@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
+import { LinkSobreDemo } from "@/components/demo/BoasVindas";
 import { KitMarca } from "@/components/demo/KitMarca";
 import { BotaoTema } from "@/components/shell/BotaoTema";
 import { MODO_DEMO, REPO_URL } from "@/lib/demo";
@@ -83,6 +84,7 @@ export default async function CapaDemo({ searchParams }: { searchParams: Promise
                 Quer o seu? Código no GitHub
               </a>
               <span className="capa-mit">Código aberto (MIT)</span>
+              <LinkSobreDemo className="capa-mit underline underline-offset-2" />
             </div>
             {erro && (
               <p className="capa-erro mt-3" role="alert">

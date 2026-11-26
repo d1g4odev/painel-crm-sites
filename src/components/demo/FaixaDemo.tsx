@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { REPO_URL } from "@/lib/demo";
 import { Icone } from "../Icone";
+import { LinkSobreDemo } from "./BoasVindas";
 
 /** Faixa fina do modo demonstração. Pode ser fechada (volta numa nova visita). */
 export function FaixaDemo() {
@@ -27,6 +28,8 @@ export function FaixaDemo() {
         <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary-text underline underline-offset-2">
           Quer o seu? Código no GitHub
         </a>
+        <span className="text-ink-3"> · </span>
+        <LinkSobreDemo className="font-medium text-primary-text underline underline-offset-2" />
       </p>
       <button
         type="button"

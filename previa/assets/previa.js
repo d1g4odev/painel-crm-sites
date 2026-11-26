@@ -39,7 +39,62 @@
   if (tema) html.setAttribute("data-theme", tema);
   aplicarCor(ler("previa-cor"));
 
+  // ------------------------------------------------------------ boas-vindas (uma vez por navegador)
+  var REPO = "https://github.com/d1g4odev/painel-crm-sites";
+  function montarBoasVindas() {
+    var d = document.createElement("dialog");
+    d.className = "boas-vindas";
+    d.setAttribute("aria-labelledby", "bv-titulo");
+    d.setAttribute("aria-describedby", "bv-texto");
+    d.innerHTML =
+      '<div class="bv-corpo">' +
+      '<button type="button" class="bv-fechar" aria-label="Fechar" data-livre><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>' +
+      '<img class="bv-icone icone-3d" src="img/icones-3d/foguete.webp" alt="" width="64" height="64">' +
+      '<h2 id="bv-titulo" class="bv-titulo">Boas-vindas à prévia</h2>' +
+      '<div id="bv-texto" class="bv-texto">' +
+      "<p>Este é um projeto de código aberto: um painel de gestão para quem vende sites.</p>" +
+      "<p>Aqui você vê como ele funciona na prática: clientes, mensalidades, sites no ar, cobranças e o funil de vendas.</p>" +
+      "<p>Os dados são fictícios e nada é salvo nesta prévia.</p>" +
+      "<p>Quer usar com os seus clientes? O código está no GitHub, é só baixar.</p>" +
+      "</div>" +
+      '<div class="bv-acoes" data-livre>' +
+      '<button type="button" class="btn btn-primary" data-bv-fechar autofocus>Explorar a demonstração</button>' +
+      '<a class="btn btn-secondary" href="' + REPO + '" target="_blank" rel="noopener noreferrer">Ver o código no GitHub</a>' +
+      "</div></div>";
+    document.body.appendChild(d);
+    function fechar() {
+      gravar("previa-boas-vindas", "1");
+      if (d.open) d.close();
+    }
+    d.addEventListener("close", function () {
+      gravar("previa-boas-vindas", "1");
+    });
+    d.addEventListener("click", function (ev) {
+      if (ev.target === d || ev.target.closest(".bv-fechar, [data-bv-fechar]")) fechar();
+    });
+    return d;
+  }
+  function abrirBoasVindas() {
+    var d = document.querySelector("dialog.boas-vindas") || montarBoasVindas();
+    if (!d.open && d.showModal) d.showModal();
+  }
+  function linkSobre(classe) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = classe;
+    b.setAttribute("data-livre", "");
+    b.textContent = "Sobre esta demonstração";
+    b.addEventListener("click", abrirBoasVindas);
+    return b;
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    var faixa = document.querySelector(".previa-faixa");
+    if (faixa) faixa.appendChild(linkSobre(""));
+    var acoes = document.querySelector(".capa-acoes");
+    if (acoes) acoes.appendChild(linkSobre("capa-sobre"));
+    montarBoasVindas();
+    if (ler("previa-boas-vindas") !== "1") setTimeout(abrirBoasVindas, 350);
     aplicarCor(ler("previa-cor"));
     var t = html.getAttribute("data-theme");
     document.querySelectorAll('[role="radiogroup"][aria-label="Tema"] button').forEach(function (b, i) {

@@ -649,3 +649,129 @@
     animation: none !important;
   }
 }
+
+/* ===================================================================== pop-up de boas-vindas (modo demonstração) */
+/* mesma folha do app: src/app/globals.css (mude nos dois) */
+.boas-vindas {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.45);
+  overflow: auto;
+}
+.boas-vindas::backdrop {
+  background: rgb(10 10 16 / 0.5);
+  backdrop-filter: blur(3px);
+}
+.boas-vindas[open] {
+  animation: bv-entra 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.boas-vindas[open]::backdrop {
+  animation: bv-fundo 260ms ease-out;
+}
+@keyframes bv-entra {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+}
+@keyframes bv-fundo {
+  from { opacity: 0; }
+}
+.bv-corpo {
+  position: relative;
+  padding: 28px 26px 24px;
+}
+.bv-fechar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--ink-3);
+  transition: background-color 150ms, color 150ms;
+}
+.bv-fechar:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.bv-fechar svg {
+  width: 18px;
+  height: 18px;
+}
+.bv-icone {
+  margin-bottom: 10px;
+}
+.bv-titulo {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.bv-texto {
+  margin-top: 10px;
+  display: grid;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.bv-texto p {
+  margin: 0;
+}
+.bv-acoes {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+.bv-acoes .btn {
+  width: 100%;
+  min-height: 48px;
+}
+/* celular: vira painel que sobe de baixo */
+@media (max-width: 560px) {
+  .boas-vindas {
+    width: 100vw;
+    max-width: 100vw;
+    margin: auto 0 0;
+    border-radius: 20px 20px 0 0;
+    max-height: 92dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .boas-vindas[open] {
+    animation-name: bv-sobe;
+  }
+  .bv-corpo {
+    padding: 24px 20px 20px;
+  }
+}
+@keyframes bv-sobe {
+  from { transform: translateY(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boas-vindas[open],
+  .boas-vindas[open]::backdrop {
+    animation: none;
+  }
+}
+
+.previa-faixa button,
+.capa-sobre {
+  color: var(--primary-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  min-height: 32px;
+}
+.capa-sobre {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
