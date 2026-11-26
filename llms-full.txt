@@ -2,13 +2,24 @@
 
 > Painel (CRM) open source, em português do Brasil, para freelancers e pequenos estúdios que criam e mantêm sites: clientes, monitoramento dos sites a cada 5 minutos, mensalidades que geram cobranças sozinhas (com mensagem pronta no WhatsApp), funil de vendas, assistente de IA com a chave do próprio dono e conector MCP para Claude, ChatGPT e Cursor. Next.js 16 + Supabase + Vercel, planos grátis. Licença MIT.
 
-Para colocar no ar pela primeira vez, siga o runbook docs/SETUP-COM-IA.md, passo a passo, com checagem depois de cada passo. Nunca peça para a pessoa colar segredos no chat (senha do banco, chave secreta, chave de IA, código do conector, token do Telegram). O painel usa só duas variáveis públicas: NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Demonstração aberta: https://painel-open-source.vercel.app
+Para colocar no ar pela primeira vez, siga o roteiro docs/instalacao/com-ia.md, passo a passo, com checagem depois de cada passo. Nunca peça para a pessoa colar segredos no chat (senha do banco, chave secreta, chave de IA, código do conector, token do Telegram). O painel usa só duas variáveis públicas: NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Demonstração aberta: https://painel-open-source.vercel.app
 
 ## Comece aqui
 
-- [Configuração guiada por IA (runbook)](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/SETUP-COM-IA.md): do zero ao painel no ar, com passos marcados [HUMANO] e [TERMINAL], checagens e problemas comuns
-- [README](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/README.md): o que é, o que faz, telas, passo a passo para pessoas, segurança e limites
+- [Roteiro de instalação para IA](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/instalacao/com-ia.md): do zero ao painel no ar, com passos marcados [HUMANO] e [TERMINAL], checagens e problemas comuns
+- [README](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/README.md): o que é, o que faz, telas e começo rápido
 - [Guia para IAs de código (AGENTS.md)](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/AGENTS.md): mapa das pastas, banco, convenções e regras que não podem ser quebradas
+
+## Documentação
+
+- [Índice da documentação](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/README.md)
+- [Instalação passo a passo](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/instalacao/passo-a-passo.md): o mesmo caminho, escrito para pessoas
+- [Rodar no computador](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/instalacao/no-computador.md): Supabase local, dados de exemplo e comandos
+- [Arquitetura](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/arquitetura.md): peças, pastas, fluxo dos dados e diagramas
+- [Segurança](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/seguranca.md): um dono só, RLS, 2FA, chaves
+- [Inteligência artificial](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/ia.md): assistente, conector MCP e proteção da chave
+- [Personalizar](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/personalizar.md): marca, cor, mensagem, ícones e animações
+- [Limites e perguntas frequentes](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/limites-e-perguntas.md)
 
 ## Banco de dados (rodar em ordem)
 
@@ -31,13 +42,14 @@ Para colocar no ar pela primeira vez, siga o runbook docs/SETUP-COM-IA.md, passo
 
 ## Opcional
 
-- [Guia completo num arquivo só](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/llms-full.txt): este resumo, o runbook e as regras do AGENTS.md juntos
-- [Dados de exemplo](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/demo/seed-exemplo.sql): só para projeto de teste
-- [Demonstração pública](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/demo/LEIA-DEMO.md): para quem mantém o projeto, não para a instalação do aluno
+- [Guia completo num arquivo só](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/llms-full.txt): este índice, o roteiro de instalação, a arquitetura e o AGENTS.md juntos
+- [Dados de exemplo](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/exemplo/seed-exemplo.sql): só para projeto de teste
+- [Demonstração pública](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/demo-publica.md): para quem mantém o projeto, não para a instalação do aluno
+- [Como contribuir](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/CONTRIBUTING.md)
 
 ---
 
-<!-- arquivo: docs/SETUP-COM-IA.md -->
+<!-- arquivo: docs/instalacao/com-ia.md -->
 
 # Configuração guiada por IA (runbook)
 
@@ -296,13 +308,133 @@ Pelo conector a IA só **lê**. Código vazado: **Revogar** na mesma tela.
 
 ---
 
+<!-- arquivo: docs/arquitetura.md -->
+
+# Arquitetura
+
+Como o painel é montado, onde fica cada coisa e por onde os dados passam. Para regras de código (o que não pode ser quebrado), veja [`AGENTS.md`](../AGENTS.md).
+
+## Peças
+
+| Peça | Onde roda | Papel |
+|---|---|---|
+| **Next.js 16** (App Router, React 19, TypeScript, Tailwind 4) | Vercel (região `gru1`, São Paulo) | Telas, server actions, rotas de API (`/api/exportar`, `/api/ia/chat`, `/api/mcp`) |
+| **Supabase Postgres** | Supabase | Todos os dados. A segurança é a **RLS**: cada tabela só abre para `is_admin()` |
+| **Supabase Auth** | Supabase | Login por e-mail e senha, 2FA (TOTP), a primeira conta vira a dona |
+| **Supabase Storage** | Supabase | Logo e fotos (bucket `marca`) |
+| **pg_cron + pg_net** | Dentro do banco | Relógio: monitoramento a cada 5 min, cobranças do mês e limpeza diárias |
+| **Edge Function `monitorar`** | Supabase (Deno) | Abre cada site, mede o tempo, grava o resultado, avisa no Telegram |
+| **Vault** | Dentro do banco | Segredos: endereço e senha do monitoramento, chave de IA do dono |
+| **Provedor de IA** (opcional) | Anthropic, OpenAI, Google, DeepSeek ou OpenRouter | Responde o assistente, com a chave do próprio dono |
+
+O navegador só conhece duas variáveis públicas: `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. A chave secreta do Supabase **não é usada** pelo app.
+
+## Visão geral
+
+```mermaid
+flowchart LR
+  pessoa([Dono do painel]) --> next[Next.js na Vercel]
+  next -- "sessão do dono (RLS)" --> db[(Postgres)]
+  next --> auth[Supabase Auth]
+  next -- "logo e fotos" --> storage[Storage]
+  cron[pg_cron] -- "a cada 5 min" --> net[pg_net] --> fn[Edge Function monitorar]
+  fn -- "abre cada site" --> sites[(Sites dos clientes)]
+  fn -- "grava checagens" --> db
+  fn -. "opcional" .-> tg[Telegram]
+  next -. "opcional: chave do dono" .-> ia[Provedor de IA]
+  apps([Claude / ChatGPT / Cursor]) -. "MCP, só leitura" .-> next
+```
+
+## Pastas
+
+```
+.
+├── src/                  o app (Next.js)
+│   ├── app/              rotas: (painel)/ telas com login, entrar, criar-conta, demo, api/
+│   ├── components/       interface, uma pasta por área (clientes, sites, financeiro, vendas, config, ia, demo, shell, graficos, movimento) + peças gerais na raiz (ui, Formulario, Icone, Icone3D)
+│   ├── lib/              regras: actions/ (escritas), supabase/ (clientes e guarda do admin), ia/, mcp/, format, whatsapp, tema, monitor
+│   └── proxy.ts          o "middleware" do Next 16: protege todas as páginas
+├── supabase/             tudo do banco
+│   ├── migrations/       0001..0009, rodar em ordem
+│   ├── functions/        Edge Function monitorar
+│   ├── seed.sql          linha de configurações
+│   ├── exemplo/          dados fictícios para estudar (seed-exemplo.sql)
+│   └── demo-publica/     SQL só da demonstração aberta (quem mantém o projeto)
+├── public/               imagens servidas pelo app (ícones 3D, robô, capa, textura)
+├── previa/               prévia estática: dois cliques em index.html
+├── docs/                 documentação, imagens do README e arte-fonte
+├── scripts/              verificar.mjs, previa/ (gerador da prévia), docs/ (llms-full), demo-publica/ (SQL da demo)
+├── .github/              modelos de issue e PR, CI (lint + build)
+├── llms.txt, llms-full.txt   índice do projeto para IAs
+└── AGENTS.md = CLAUDE.md     guia para IAs de código
+```
+
+Cada tela do painel é um componente de servidor em `src/app/(painel)/...` que lê o banco com a sessão do dono. Toda escrita é uma **server action** em `src/lib/actions/`, que começa com `assertAdmin()`, valida os campos e termina em `revalidar()`.
+
+## Segurança em camadas
+
+```mermaid
+flowchart TB
+  req[Requisição] --> proxy["src/proxy.ts: tem sessão?"]
+  proxy -- não --> entrar[/entrar/]
+  proxy -- sim --> tela[Tela ou action]
+  tela --> guarda["requireAdmin() / assertAdmin()"]
+  guarda --> rls["RLS no banco: is_admin() + aal2 se houver 2FA"]
+```
+
+Mesmo que alguém pule o app e fale direto com a API do Supabase, a RLS barra. Detalhes em [Segurança](seguranca.md).
+
+## Monitoramento dos sites
+
+```mermaid
+sequenceDiagram
+  participant C as pg_cron
+  participant B as Banco
+  participant F as Edge Function
+  participant S as Site do cliente
+  C->>B: disparar_monitoramento() a cada 5 min
+  B->>F: POST via pg_net + x-monitor-secret (do Vault)
+  F->>B: confere a senha (monitor_segredo_confere)
+  F->>S: GET (até 10 s, tenta de novo se falhar)
+  F->>B: insert em site_checks
+  B->>B: gatilho atualiza sites.last_* e abre/fecha incidente
+  F-->>F: mudou de estado? avisa no Telegram
+```
+
+## Assistente de IA e conector MCP
+
+```mermaid
+flowchart LR
+  chat[Chat no painel] --> rota["/api/ia/chat (assertAdmin)"]
+  rota -- "ia_ler_chave()" --> vault[(Vault)]
+  rota --> prov[Provedor de IA]
+  prov -- "chama ferramentas" --> rota
+  rota -- "ia_ferramenta (RLS do dono)" --> db[(Postgres)]
+  rota -- "propor_*: só rascunho" --> cartao[Cartão de confirmação]
+  cartao -- "você clica" --> action[Server action]
+  app[Claude / ChatGPT / Cursor] --> mcp["/api/mcp (código pcrm_)"]
+  mcp -- "mcp_ferramenta: confere o hash" --> db
+```
+
+- O chat só **lê** pelas ferramentas; mudanças viram cartões que você confirma.
+- O conector MCP só **lê** e usa a chave publicável mais um código por conexão (só o hash fica no banco).
+- Mais em [Inteligência artificial](ia.md).
+
+## Banco de dados
+
+Tabelas: `profiles`, `settings`, `clients`, `client_notes`, `leads`, `sites`, `contracts` (mensalidades), `charges` (cobranças), `site_checks`, `site_incidents`, `site_checks_daily`, `ia_config`, `mcp_tokens`. Lista de funções e rotinas em [`AGENTS.md`](../AGENTS.md#banco-resumo).
+
+Mudança de banco é sempre **migration nova numerada** em `supabase/migrations/` (a próxima é a `0010`). Ao criar uma, atualize `versao_painel()` e o `VERSAO_ESPERADA` de `scripts/verificar.mjs`.
+
+---
+
 <!-- arquivo: AGENTS.md -->
 
 # Guia para IAs de código: painel de gestão (CRM) para quem vende sites
 
 Este arquivo existe em duas cópias com o mesmo conteúdo: `AGENTS.md` (Codex, Cursor e outras) e `CLAUDE.md` (Claude Code). Se mudar um, mude o outro.
 
-> **Primeira configuração (colocar o painel no ar do zero)?** Siga [`docs/SETUP-COM-IA.md`](docs/SETUP-COM-IA.md): roteiro numerado, com o que só a pessoa pode fazer, checagens e problemas comuns. Nunca peça para a pessoa colar segredos no chat. Para conferir a instalação: `npm run verificar`.
+> **Primeira configuração (colocar o painel no ar do zero)?** Siga [`docs/instalacao/com-ia.md`](docs/instalacao/com-ia.md): roteiro numerado, com o que só a pessoa pode fazer, checagens e problemas comuns. Nunca peça para a pessoa colar segredos no chat. Para conferir a instalação: `npm run verificar`.
 
 Quem usa este projeto são alunos de um curso de criação e venda de sites, montando o próprio painel de gestão. Responda e escreva textos de interface em **português do Brasil**, linguagem simples. A marca padrão é neutra: **"Seu Estúdio"**. Os dados de exemplo são fictícios.
 
@@ -316,12 +448,17 @@ Quem usa este projeto são alunos de um curso de criação e venda de sites, mon
 
 - `npm run dev`, `npm run lint`, `npm run build`. Termine toda mudança com lint e build limpos (`rm -rf .next && npm run build` se desconfiar de cache).
 - Supabase local: `npx supabase start`, `npx supabase db reset` (migrations + `supabase/seed.sql`), `npx supabase functions serve`.
-- Dados fictícios: `psql ... -f demo/seed-exemplo.sql`.
-- Prévia estática: `PREVIA_COOKIE="..." node scripts/gerar-previa.mjs` (ver topo do arquivo).
-- `npm run verificar` confere a instalação (sem segredos). `npm run llms` refaz o `llms-full.txt` depois de mudar `llms.txt`, `docs/SETUP-COM-IA.md` ou este arquivo.
+- Dados fictícios: `psql ... -f supabase/exemplo/seed-exemplo.sql`.
+- Prévia estática: `PREVIA_COOKIE="..." node scripts/previa/gerar-previa.mjs` (ver topo do arquivo).
+- `npm run verificar` confere a instalação (sem segredos). `npm run llms` refaz o `llms-full.txt` depois de mudar `llms.txt`, `docs/instalacao/com-ia.md` ou este arquivo.
 - Variáveis em `.env.example`: só `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. O app **não** usa a chave secreta e não deve passar a usar.
 
 ## Mapa
+
+Onde cada coisa mora (visão geral com diagramas em [`docs/arquitetura.md`](docs/arquitetura.md)):
+
+- `src/`: o app. `supabase/`: tudo do banco (migrations, função, seed, `exemplo/` e `demo-publica/`). `public/`: imagens servidas. `docs/`: documentação, `docs/imagens/` do README e `docs/design-fonte/` (arte original, não usada pelo app). `scripts/`: `verificar.mjs`, `previa/`, `docs/` (llms-full), `demo-publica/`. `previa/`: prévia estática gerada. `.github/`: modelos e CI.
+- Documento novo vai em `docs/` e entra no índice `docs/README.md`. Imagem de documentação vai em `docs/imagens/`.
 
 | Caminho | O que faz |
 |---|---|
@@ -355,11 +492,14 @@ Quem usa este projeto são alunos de um curso de criação e venda de sites, mon
 | `src/components/sites/` | `SaudeSites` (escolhe 3D ou SVG), `Cidade3D` (Three.js/react-three-fiber, import dinâmico), `CidadeIsometrica` (SVG no servidor), `tipos.ts` |
 | `src/components/graficos/` | `kit.tsx` (GraficoBarras, BarrasHorizontais, Rosca, GraficoLinha, BarrasDuplas: SVG próprio, GSAP, dica, tabela oculta), `BarrasChecagens`, `LinhaIncidentes` |
 | `supabase/migrations/0001..0009` | Base e acesso, clientes e vendas, sites e financeiro, monitoramento e cron, storage, gráficos (agregações), trava de contas anônimas, IA e conector, nome do assistente e `versao_painel()`. Rodar em ordem |
-| `docs/SETUP-COM-IA.md`, `llms.txt`, `llms-full.txt` | Roteiro de primeira configuração para IAs e o índice do projeto (convenção llms.txt) |
+| `docs/instalacao/com-ia.md`, `llms.txt`, `llms-full.txt` | Roteiro de primeira configuração para IAs e o índice do projeto (convenção llms.txt; `llms-full.txt` é gerado por `scripts/docs/gerar-llms.mjs`) |
+| `docs/` | `README.md` (índice), `instalacao/` (passo a passo, com IA, no computador), `arquitetura.md`, `seguranca.md`, `ia.md`, `personalizar.md`, `limites-e-perguntas.md`, `demo-publica.md` |
 | `scripts/verificar.mjs` | `npm run verificar`: confere `.env.local`, conexão, `versao_painel()`, conta do dono e a função `monitorar` |
 | `supabase/functions/monitorar/index.ts` | Edge Function (Deno) que testa os sites e avisa no Telegram |
-| `demo/seed-exemplo.sql` | Dados fictícios com datas relativas a hoje. `demo/prints/` é local e ignorado |
-| `previa/` | Prévia estática gerada por `scripts/gerar-previa.mjs`. Não é usada pelo app |
+| `supabase/exemplo/seed-exemplo.sql` | Dados fictícios com datas relativas a hoje. `.prints/` (prints de verificação) é local e ignorado |
+| `supabase/demo-publica/` | Só da demonstração aberta: `demo-modo.modelo.sql` (fonte), `demo-modo.sql` e `instalar-demo.sql` (gerados por `scripts/demo-publica/gerar-demo-sql.mjs`). Nunca entra na instalação do aluno |
+| `previa/` | Prévia estática gerada por `scripts/previa/gerar-previa.mjs` (capa, CSS e JS próprios em `scripts/previa/modelo/`). Não é usada pelo app; não edite à mão |
+| `.github/` | Modelos de issue (bug, sugestão) e PR, e `workflows/ci.yml` (lint + build) |
 
 ## Banco (resumo)
 
