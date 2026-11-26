@@ -657,7 +657,7 @@ body::before {
 }
 
 /* ===================================================================== pop-up de boas-vindas (modo demonstração) */
-/* mesma folha usada na prévia estática: scripts/previa/previa.css (mude nos dois) */
+/* mesma folha usada na prévia estática: scripts/previa/modelo/previa.css (mude nos dois) */
 .boas-vindas {
   width: min(460px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);

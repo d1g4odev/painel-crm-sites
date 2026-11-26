@@ -1,27 +1,3 @@
--- Rodada 6 na demonstração (projeto ubjhrrctnnvffyvfibak): cole o arquivo inteiro no SQL Editor e clique em Run.
--- Contém: migration 0009 (nome do assistente + versao_painel) e o demo/demo-modo.sql atualizado.
--- Pode rodar mais de uma vez.
-
-select set_config('demo.ref', 'ubjhrrctnnvffyvfibak', false);
-
--- ===================== supabase/migrations/0009_assistente_nome.sql
--- Painel: nome do assistente de IA (personalizável em Configurações > Inteligência artificial)
--- Não é segredo: fica em settings, protegido pela mesma RLS (só o dono lê e grava).
-
-alter table public.settings
-  add column if not exists assistant_name text not null default 'Assistente';
-
-alter table public.settings drop constraint if exists settings_assistant_name_tamanho;
-alter table public.settings
-  add constraint settings_assistant_name_tamanho check (char_length(trim(assistant_name)) between 1 and 30);
-
--- Versão do banco (pública, sem dado nenhum): usada por "npm run verificar" para saber se todas as
--- migrations rodaram. Cada migration nova que mudar o esquema atualiza o número.
-create or replace function public.versao_painel() returns integer
-language sql immutable set search_path = '' as $$ select 9 $$;
-grant execute on function public.versao_painel() to anon, authenticated;
-
--- ===================== demo/demo-modo.sql
 -- =====================================================================================
 -- MODO DEMONSTRAÇÃO PÚBLICA (SÓ no projeto Supabase da demonstração aberta)
 -- NUNCA rode isto no painel de um aluno ou de um cliente: ele libera o painel para qualquer visitante.
@@ -36,7 +12,7 @@ grant execute on function public.versao_painel() to anon, authenticated;
 --    Roda a cada hora pelo pg_cron;
 -- 5. gera os segredos do monitoramento aqui mesmo (ninguém precisa copiar senha nenhuma).
 --
--- Arquivo gerado por scripts/gerar-demo-sql.mjs a partir de demo/demo-modo.modelo.sql e demo/seed-exemplo.sql.
+-- Arquivo gerado por scripts/demo-publica/gerar-demo-sql.mjs a partir de supabase/demo-publica/demo-modo.modelo.sql e supabase/exemplo/seed-exemplo.sql.
 -- =====================================================================================
 
 -- >>>>>>>>>>>>>>>>>>>>>>>>>>>>> TROQUE AQUI <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -121,7 +97,7 @@ begin
   delete from public.settings;
   insert into public.settings (id) values (1);
 
-  -- dados de exemplo (copiados de demo/seed-exemplo.sql)
+  -- dados de exemplo (copiados de supabase/exemplo/seed-exemplo.sql)
   -- Dados de EXEMPLO para estudar o painel. Tudo fictício: nomes, telefones, e-mails e empresas.
   -- Os sites apontam para endereços públicos seguros (example.com, example.org, example.net, iana.org)
   -- e dois endereços .invalid, que nunca existem, para você ver como fica um site fora do ar.

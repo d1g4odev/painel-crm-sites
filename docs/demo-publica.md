@@ -8,17 +8,17 @@ Projeto Supabase da demonstração: `ubjhrrctnnvffyvfibak` (URL `https://ubjhrrc
 
 ## 1. Banco (SQL Editor do projeto da demonstração)
 
-Cole **o arquivo inteiro** `demo/instalar-demo.sql` e clique em **Run**. Ele contém, nesta ordem:
+Cole **o arquivo inteiro** `supabase/demo-publica/instalar-demo.sql` e clique em **Run**. Ele contém, nesta ordem:
 
 1. todas as migrations (`supabase/migrations/0001` a `0009`);
 2. `supabase/seed.sql`;
-3. `demo/demo-modo.sql` (acesso para visitantes, limites, bloqueio de envio de imagens, `demo_resetar()` a cada hora, segredos do monitoramento gerados no próprio SQL e a primeira carga dos dados de exemplo).
+3. `supabase/demo-publica/demo-modo.sql` (acesso para visitantes, limites, bloqueio de envio de imagens, `demo_resetar()` a cada hora, segredos do monitoramento gerados no próprio SQL e a primeira carga dos dados de exemplo).
 
 O `ref` do projeto já está no topo do arquivo. Para usar em outro projeto, troque só essa linha.
 
 Para conferir: `select jobname, schedule from cron.job;` deve listar `monitorar-sites`, `gerar-cobrancas`, `limpar-checagens` e `demo-resetar`.
 
-> Mudou migration ou dado de exemplo? Rode `node scripts/gerar-demo-sql.mjs` para refazer `demo/demo-modo.sql` e `demo/instalar-demo.sql`.
+> Mudou migration ou dado de exemplo? Rode `node scripts/demo-publica/gerar-demo-sql.mjs` para refazer `supabase/demo-publica/demo-modo.sql` e `supabase/demo-publica/instalar-demo.sql`.
 
 ## 2. Interruptores no painel do Supabase
 
@@ -52,7 +52,7 @@ Nenhuma chave secreta, e-mail ou senha. Cada visitante entra com uma sessão an�
 ```bash
 # supabase/config.jsonc: em "auth", deixe "enable_anonymous_sign_ins": true (só para o teste; não comite)
 npx supabase start && npx supabase db reset
-sed "s#'ubjhrrctnnvffyvfibak'#'http://host.docker.internal:54321/functions/v1/monitorar'#" demo/demo-modo.sql \
+sed "s#'ubjhrrctnnvffyvfibak'#'http://host.docker.internal:54321/functions/v1/monitorar'#" supabase/demo-publica/demo-modo.sql \
   | docker exec -i supabase_db_painel-crm-modelo psql -U postgres
 npx supabase functions serve        # num segundo terminal
 NEXT_PUBLIC_MODO_DEMO=1 npm run dev

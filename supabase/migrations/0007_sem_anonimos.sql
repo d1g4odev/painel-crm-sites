@@ -1,7 +1,7 @@
 -- Painel: contas anônimas nunca viram dono
 -- Defesa extra: se alguém ligar "Anonymous sign-ins" no Supabase por engano, uma conta anônima
 -- continua sem poder virar a dona do painel (o cadastro normal segue igual).
--- (O modo demonstração público troca esta função de propósito em demo/demo-modo.sql.)
+-- (O modo demonstração público troca esta função de propósito em supabase/demo-publica/demo-modo.sql.)
 
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = '' as $$

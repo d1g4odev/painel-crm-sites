@@ -1,6 +1,6 @@
 /**
  * Conversas de exemplo (prontas, sem chamar nenhuma IA) para quem abre a demonstração sem chave.
- * Os números batem com os dados de exemplo (demo/seed-exemplo.sql).
+ * Os números batem com os dados de exemplo (supabase/exemplo/seed-exemplo.sql).
  */
 export type ParteExemplo =
   | { tipo: "texto"; texto: string }

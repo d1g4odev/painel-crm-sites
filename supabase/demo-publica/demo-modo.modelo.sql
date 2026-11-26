@@ -12,7 +12,7 @@
 --    Roda a cada hora pelo pg_cron;
 -- 5. gera os segredos do monitoramento aqui mesmo (ninguém precisa copiar senha nenhuma).
 --
--- Arquivo gerado por scripts/gerar-demo-sql.mjs a partir de demo/demo-modo.modelo.sql e demo/seed-exemplo.sql.
+-- Arquivo gerado por scripts/demo-publica/gerar-demo-sql.mjs a partir de supabase/demo-publica/demo-modo.modelo.sql e supabase/exemplo/seed-exemplo.sql.
 -- =====================================================================================
 
 -- >>>>>>>>>>>>>>>>>>>>>>>>>>>>> TROQUE AQUI <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -97,7 +97,7 @@ begin
   delete from public.settings;
   insert into public.settings (id) values (1);
 
-  -- dados de exemplo (copiados de demo/seed-exemplo.sql)
+  -- dados de exemplo (copiados de supabase/exemplo/seed-exemplo.sql)
 __SEED__
 
   -- visitantes anônimos antigos

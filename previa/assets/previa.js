@@ -1,4 +1,4 @@
-// Prévia estática (sem o JavaScript do app). Fonte deste arquivo: scripts/previa/previa.js
+// Prévia estática (sem o JavaScript do app). Fonte deste arquivo: scripts/previa/modelo/previa.js
 // - tema claro/escuro/automático e abas do funil funcionando;
 // - cor, nome e imagens de teste da capa (ficam só neste navegador; a cor vale para todas as telas da prévia);
 // - aviso de que botões que salvariam dados não fazem nada aqui.

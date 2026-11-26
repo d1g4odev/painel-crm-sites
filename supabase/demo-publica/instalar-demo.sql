@@ -1,4 +1,4 @@
--- INSTALAÇÃO COMPLETA DA DEMONSTRAÇÃO PÚBLICA (gerado por scripts/gerar-demo-sql.mjs)
+-- INSTALAÇÃO COMPLETA DA DEMONSTRAÇÃO PÚBLICA (gerado por scripts/demo-publica/gerar-demo-sql.mjs)
 -- Cole tudo no SQL Editor do projeto da demonstração e clique em Run.
 -- Projeto da demonstração: ubjhrrctnnvffyvfibak. Para usar em outro projeto, troque o ref na linha abaixo.
 
@@ -758,7 +758,7 @@ grant execute on function public.serie_resposta(uuid, text) to authenticated;
 -- Painel: contas anônimas nunca viram dono
 -- Defesa extra: se alguém ligar "Anonymous sign-ins" no Supabase por engano, uma conta anônima
 -- continua sem poder virar a dona do painel (o cadastro normal segue igual).
--- (O modo demonstração público troca esta função de propósito em demo/demo-modo.sql.)
+-- (O modo demonstração público troca esta função de propósito em supabase/demo-publica/demo-modo.sql.)
 
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -1120,9 +1120,9 @@ grant execute on function public.versao_painel() to anon, authenticated;
 -- (As migrations já criam esta linha; o seed existe para garantir, caso alguém apague.)
 insert into public.settings (id) values (1) on conflict (id) do nothing;
 
--- Quer dados de exemplo para estudar? Rode demo/seed-exemplo.sql (só em projeto de teste).
+-- Quer dados de exemplo para estudar? Rode supabase/exemplo/seed-exemplo.sql (só em projeto de teste).
 
--- ===================== demo/demo-modo.sql
+-- ===================== supabase/demo-publica/demo-modo.sql
 -- =====================================================================================
 -- MODO DEMONSTRAÇÃO PÚBLICA (SÓ no projeto Supabase da demonstração aberta)
 -- NUNCA rode isto no painel de um aluno ou de um cliente: ele libera o painel para qualquer visitante.
@@ -1137,7 +1137,7 @@ insert into public.settings (id) values (1) on conflict (id) do nothing;
 --    Roda a cada hora pelo pg_cron;
 -- 5. gera os segredos do monitoramento aqui mesmo (ninguém precisa copiar senha nenhuma).
 --
--- Arquivo gerado por scripts/gerar-demo-sql.mjs a partir de demo/demo-modo.modelo.sql e demo/seed-exemplo.sql.
+-- Arquivo gerado por scripts/demo-publica/gerar-demo-sql.mjs a partir de supabase/demo-publica/demo-modo.modelo.sql e supabase/exemplo/seed-exemplo.sql.
 -- =====================================================================================
 
 -- >>>>>>>>>>>>>>>>>>>>>>>>>>>>> TROQUE AQUI <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -1222,7 +1222,7 @@ begin
   delete from public.settings;
   insert into public.settings (id) values (1);
 
-  -- dados de exemplo (copiados de demo/seed-exemplo.sql)
+  -- dados de exemplo (copiados de supabase/exemplo/seed-exemplo.sql)
   -- Dados de EXEMPLO para estudar o painel. Tudo fictício: nomes, telefones, e-mails e empresas.
   -- Os sites apontam para endereços públicos seguros (example.com, example.org, example.net, iana.org)
   -- e dois endereços .invalid, que nunca existem, para você ver como fica um site fora do ar.

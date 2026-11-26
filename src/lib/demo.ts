@@ -7,7 +7,7 @@
  *   (o servidor entra com DEMO_EMAIL / DEMO_SENHA, variáveis só do servidor, nunca no repositório);
  * - envio de imagens, verificação em duas etapas, exportação e mudanças de conta ficam bloqueados
  *   (na tela e no servidor); o resto funciona de verdade;
- * - os dados voltam ao exemplo a cada hora (demo/demo-modo.sql, fora das migrations normais).
+ * - os dados voltam ao exemplo a cada hora (supabase/demo-publica/demo-modo.sql, fora das migrations normais).
  */
 export const MODO_DEMO = process.env.NEXT_PUBLIC_MODO_DEMO === "1";
 

@@ -23,7 +23,7 @@ supabase/.branches
 npm-debug.log*
 
 # prints de verificação (locais)
-/demo/prints/
+/.prints/
 
 # contexto de design local
 PRODUCT.md

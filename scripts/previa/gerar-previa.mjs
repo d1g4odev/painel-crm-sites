@@ -4,7 +4,7 @@
 //   1. npm run build && npm start            (ou npm run dev)
 //   2. No navegador, entre no painel, abra as Ferramentas do desenvolvedor > Application > Cookies
 //      e copie os cookies do localhost no formato "nome=valor; nome2=valor2".
-//   3. PREVIA_COOKIE="cole aqui" node scripts/gerar-previa.mjs
+//   3. PREVIA_COOKIE="cole aqui" node scripts/previa/gerar-previa.mjs
 //
 // O resultado é só visual: sem JavaScript do app, nada é salvo, nenhum WhatsApp é aberto.
 
@@ -14,7 +14,7 @@ import path from "node:path";
 
 const BASE = (process.env.PREVIA_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const COOKIE = process.env.PREVIA_COOKIE ?? "";
-const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..", "..");
 const SAIDA = path.join(RAIZ, "previa");
 
 if (!COOKIE) {
@@ -138,24 +138,24 @@ for (const nome of fs.readdirSync(path.join(RAIZ, "public", "assistente")).filte
 for (const nome of new Set([...icones, ...fs.readdirSync(path.join(RAIZ, "public", "icones-3d")).filter((f) => f.endsWith(".webp"))])) {
   fs.copyFileSync(path.join(RAIZ, "public", "icones-3d", nome), path.join(SAIDA, "img", "icones-3d", nome));
 }
-fs.copyFileSync(path.join(RAIZ, "src", "app", "icon.svg"), path.join(SAIDA, "img", "icon.svg"));
+fs.copyFileSync(path.join(RAIZ, "public", "icon.svg"), path.join(SAIDA, "img", "icon.svg"));
 fs.mkdirSync(path.join(SAIDA, "img", "textura"), { recursive: true });
 fs.copyFileSync(path.join(RAIZ, "public", "textura", "grao.png"), path.join(SAIDA, "img", "textura", "grao.png"));
-// capa (index.html), CSS e JS da prévia: a fonte fica em scripts/previa/ (edite lá, não em previa/)
-const MODELO = path.join(RAIZ, "scripts", "previa");
+// capa (index.html), CSS e JS da prévia: a fonte fica em scripts/previa/modelo/ (edite lá, não em previa/)
+const MODELO = path.join(RAIZ, "scripts", "previa", "modelo");
 const classeFonte = (fs.readFileSync(path.join(SAIDA, "visao-geral.html"), "utf8").match(/<html[^>]*class="([^"]*)"/) ?? [])[1] ?? "";
 fs.writeFileSync(path.join(SAIDA, "index.html"), fs.readFileSync(path.join(MODELO, "index.html"), "utf8").replace("__CLASSE_FONTE__", classeFonte));
 fs.copyFileSync(path.join(MODELO, "previa.css"), path.join(SAIDA, "assets", "previa.css"));
 fs.copyFileSync(path.join(MODELO, "previa.js"), path.join(SAIDA, "assets", "previa.js"));
 
-// telas reais usadas na capa (as mesmas do README, em docs/telas/)
+// telas reais usadas na capa (as mesmas do README, em docs/imagens/telas/)
 fs.mkdirSync(path.join(SAIDA, "img", "telas"), { recursive: true });
 for (const nome of ["visao-geral-claro", "visao-geral-escuro", "sites-claro", "sites-escuro"]) {
-  fs.copyFileSync(path.join(RAIZ, "docs", "telas", `${nome}.webp`), path.join(SAIDA, "img", "telas", `${nome}.webp`));
+  fs.copyFileSync(path.join(RAIZ, "docs", "imagens", "telas", `${nome}.webp`), path.join(SAIDA, "img", "telas", `${nome}.webp`));
 }
 // um celular só, recortado do mosaico de três (margem de 28 px em volta de cada tela de 390 px)
 const sharp = createRequire(import.meta.url)("sharp");
-const mosaico = path.join(RAIZ, "docs", "telas", "celular.webp");
+const mosaico = path.join(RAIZ, "docs", "imagens", "telas", "celular.webp");
 const { height } = await sharp(mosaico).metadata();
 await sharp(mosaico).extract({ left: 28, top: 28, width: 390, height: height - 56 }).webp({ quality: 82 }).toFile(path.join(SAIDA, "img", "telas", "celular-unico.webp"));
 

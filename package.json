@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "verificar": "node scripts/verificar.mjs",
-    "llms": "node scripts/gerar-llms.mjs"
+    "llms": "node scripts/docs/gerar-llms.mjs",
+    "links": "node scripts/docs/checar-links.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.110",

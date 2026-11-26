@@ -22,7 +22,7 @@ console.log("\nVerificando o painel...\n");
 
 // 1. .env.local
 if (!existsSync(".env.local")) {
-  erro("Arquivo .env.local não encontrado nesta pasta.", "Copie o .env.example para .env.local e preencha as duas variáveis (docs/SETUP-COM-IA.md, passo 9).");
+  erro("Arquivo .env.local não encontrado nesta pasta.", "Copie o .env.example para .env.local e preencha as duas variáveis (docs/instalacao/com-ia.md, passo 9).");
   fim();
 }
 const env = Object.fromEntries(
@@ -61,7 +61,7 @@ if (problemas) fim();
 
 // 3. Migrations
 const marca = await rpc("marca_publica");
-if (marca.status === 404) erro("As tabelas ainda não existem (migration 0001 não rodou).", "Rode as migrations de supabase/migrations em ordem (docs/SETUP-COM-IA.md, passo 3).");
+if (marca.status === 404) erro("As tabelas ainda não existem (migration 0001 não rodou).", "Rode as migrations de supabase/migrations em ordem (docs/instalacao/com-ia.md, passo 3).");
 else if (marca.status !== 200) erro(`marca_publica respondeu ${marca.status}.`, "Rode as migrations em ordem e o supabase/seed.sql.");
 else {
   ok("Migration 0001 aplicada");
