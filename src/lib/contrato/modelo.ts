@@ -7,6 +7,8 @@
  * O texto das cláusulas é o do modelo canônico, palavra por palavra, mudando só as lacunas {{...}}.
  * Normalizações já aplicadas no modelo canônico: "LANDING" (não "LANDDING"), sempre "CONTRATADO",
  * o tipo de projeto vem de um campo, listas das cláusulas 1 e 2 marcáveis, entrada e saldo opcionais.
+ * As palavras que dependem do gênero do tipo de projeto concordam com ele (generoDoTipo): "um site" / "uma landing page",
+ * "do site desenvolvido" / "da landing page desenvolvida".
  * Sem testemunhas.
  */
 
@@ -80,6 +82,12 @@ export const TIPOS_PROJETO: { nome: string; genero: Genero }[] = [
 ];
 
 export const FORMAS_PAGAMENTO = ["Pix", "transferência bancária", "boleto bancário", "cartão de crédito"];
+
+/** Palavras que concordam com o gênero do tipo de projeto (artigo, contração e particípio). */
+export function generoDoTipo(genero: Genero) {
+  const f = genero === "f";
+  return { artigo: f ? "uma" : "um", de: f ? "da" : "do", desenvolvido: f ? "desenvolvida" : "desenvolvido" };
+}
 
 export function dadosVazios(hoje: string): DadosContrato {
   return {
@@ -348,7 +356,7 @@ export function montarContrato(d: DadosContrato): ContratoMontado {
 
   const pj = d.contratante_tipo === "pj";
   const tipo = d.tipo_projeto.trim();
-  const fem = d.tipo_projeto_genero === "f";
+  const g = generoDoTipo(d.tipo_projeto_genero);
   const docCte = docRotulo(d.contratante_tipo);
   const docCdo = docRotulo(d.contratado_tipo);
   const fmtDoc = (t: Pessoa, v: string) => (soDigitos(v) ? mascararDocumento(t, v) : "");
@@ -397,7 +405,7 @@ export function montarContrato(d: DadosContrato): ContratoMontado {
   p("As partes acima identificadas têm entre si justo e contratado o presente Contrato de Prestação de Serviços de Criação e Desenvolvimento de ", lac("tipo_projeto", tipo), ", que será regido pelas cláusulas e condições seguintes.");
 
   cl("CLÁUSULA 1ª – DO OBJETO");
-  p("O presente contrato tem por objeto a prestação de serviços de criação, desenvolvimento e implementação de ", lac("tipo_projeto", tipo ? `${fem ? "uma" : "um"} ${tipo}` : null), " para a CONTRATANTE, de acordo com as especificações e funcionalidades previamente definidas entre as partes.");
+  p("O presente contrato tem por objeto a prestação de serviços de criação, desenvolvimento e implementação de ", lac("tipo_projeto", tipo ? `${g.artigo} ${tipo}` : null), " para a CONTRATANTE, de acordo com as especificações e funcionalidades previamente definidas entre as partes.");
   if (itensObjeto.length) {
     p("O projeto poderá contemplar, conforme escopo contratado:");
     b.push({ tipo: "lista", itens: itensObjeto });
@@ -437,7 +445,7 @@ export function montarContrato(d: DadosContrato): ContratoMontado {
   p("Considera-se o projeto concluído quando as funcionalidades previstas no escopo contratado forem implementadas e disponibilizadas para avaliação da CONTRATANTE.");
 
   cl("CLÁUSULA 7ª – DOS DIREITOS AUTORAIS E DA PROPRIEDADE");
-  p("Após a quitação integral dos valores contratados, os direitos de uso ", lac("tipo_projeto", tipo ? `${fem ? "da" : "do"} ${tipo}` : null), " desenvolvido especificamente para a CONTRATANTE serão transferidos à CONTRATANTE, respeitados os direitos de terceiros e as licenças de ferramentas, bibliotecas, frameworks, APIs, imagens, fontes ou outros recursos utilizados no desenvolvimento.");
+  p("Após a quitação integral dos valores contratados, os direitos de uso ", lac("tipo_projeto", tipo ? `${g.de} ${tipo}` : null), ` ${g.desenvolvido} especificamente para a CONTRATANTE serão transferidos à CONTRATANTE, respeitados os direitos de terceiros e as licenças de ferramentas, bibliotecas, frameworks, APIs, imagens, fontes ou outros recursos utilizados no desenvolvimento.`);
   p("O CONTRATADO poderá utilizar imagens, capturas de tela, descrição ou referência ao projeto em seu portfólio profissional, site, redes sociais e materiais de divulgação, salvo se houver acordo escrito entre as partes estabelecendo o contrário.");
   p("Códigos, componentes, bibliotecas, ferramentas, metodologias e recursos previamente desenvolvidos ou pertencentes ao CONTRATADO permanecem de sua propriedade, salvo disposição expressa em contrário.");
 

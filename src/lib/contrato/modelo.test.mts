@@ -7,6 +7,7 @@ import {
   dadosVazios,
   dataPorExtenso,
   formatarReais,
+  generoDoTipo,
   lacunasVazias,
   mascararDocumento,
   montarContrato,
@@ -105,7 +106,23 @@ test("tipo de projeto e gênero", () => {
   const t = textoDoContrato(montarContrato(completo({ tipo_projeto: "landing page", tipo_projeto_genero: "f" })));
   assert.ok(t.startsWith("CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE CRIAÇÃO E DESENVOLVIMENTO DE LANDING PAGE"));
   assert.ok(t.includes("implementação de uma landing page para a CONTRATANTE"));
-  assert.ok(t.includes("os direitos de uso da landing page desenvolvido"));
+  assert.ok(t.includes("os direitos de uso da landing page desenvolvida especificamente para a CONTRATANTE"));
+
+  const site = textoDoContrato(montarContrato(completo()));
+  assert.ok(site.includes("implementação de um site para a CONTRATANTE"));
+  assert.ok(site.includes("os direitos de uso do site desenvolvido especificamente para a CONTRATANTE"));
+
+  const loja = textoDoContrato(montarContrato(completo({ tipo_projeto: "loja virtual", tipo_projeto_genero: "f" })));
+  assert.ok(loja.includes("implementação de uma loja virtual") && loja.includes("da loja virtual desenvolvida especificamente"));
+
+  // tipo digitado à mão: o gênero escolhido manda
+  const app = textoDoContrato(montarContrato(completo({ tipo_projeto: "plataforma de cursos", tipo_projeto_genero: "f" })));
+  assert.ok(app.includes("uma plataforma de cursos") && app.includes("da plataforma de cursos desenvolvida"));
+});
+
+test("gênero do tipo: auxiliar", () => {
+  assert.deepEqual(generoDoTipo("m"), { artigo: "um", de: "do", desenvolvido: "desenvolvido" });
+  assert.deepEqual(generoDoTipo("f"), { artigo: "uma", de: "da", desenvolvido: "desenvolvida" });
 });
 
 test("valores por extenso", () => {
