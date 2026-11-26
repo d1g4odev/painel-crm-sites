@@ -578,6 +578,27 @@
   }
 }
 
+
+/* aviso do topo: fica acima do palco e, em tela pequena, usa o texto curto */
+.capa-topo {
+  position: relative;
+  z-index: 2;
+}
+.aviso-curto {
+  display: none;
+}
+@media (max-width: 480px) {
+  .aviso-longo {
+    display: none;
+  }
+  .aviso-curto {
+    display: inline;
+  }
+  .palco {
+    margin-top: 12px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tela,
   .flutua {

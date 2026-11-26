@@ -45,7 +45,8 @@ export default async function CapaDemo({ searchParams }: { searchParams: Promise
           </div>
           <p className="capa-aviso">
             <span className="capa-aviso-ponto" aria-hidden="true" />
-            Demonstração aberta: os dados voltam ao exemplo a cada hora.
+            <span className="aviso-longo">Demonstração aberta: os dados voltam ao exemplo a cada hora.</span>
+            <span className="aviso-curto">Demonstração: os dados voltam a cada hora</span>
           </p>
           <div className="capa-topo-acoes">
             <div className="w-[132px]">
