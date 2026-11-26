@@ -2,6 +2,14 @@
 
 Todas as versões abaixo são de 2026-11-26.
 
+## 0.8: Gerador de contrato
+
+- Tela **Contratos**: formulário em 5 etapas e o contrato em "papel" preenchendo ao vivo; lacuna vazia destacada e clicável; progresso "X de Y campos"; estado "Contrato completo".
+- PDF de verdade gerado no navegador (A4, fonte Tinos embutida, "Página X de Y", assinaturas juntas), copiar texto, salvar, duplicar e excluir.
+- CPF e CNPJ com máscara e dígito verificador, valores e datas por extenso.
+- Dados do contratado em Configurações e do contratante no cliente; botão "Gerar contrato" na ficha (migration 0010).
+- Modelo do contrato em `src/lib/contrato/modelo.ts`, independente do app, com testes (`npm test`).
+
 ## 0.7: Repositório organizado
 
 - Pastas por assunto: `supabase/exemplo/` e `supabase/demo-publica/`, `docs/instalacao/`, `docs/imagens/`, `docs/design-fonte/`, `scripts/previa/`, `scripts/docs/`, `scripts/demo-publica/`.

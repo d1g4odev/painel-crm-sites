@@ -1115,6 +1115,70 @@ create or replace function public.versao_painel() returns integer
 language sql immutable set search_path = '' as $$ select 9 $$;
 grant execute on function public.versao_painel() to anon, authenticated;
 
+-- ===================== supabase/migrations/0010_contrato.sql
+-- Painel: gerador de contrato
+-- 1) dados do CONTRATADO (você) em settings, usados para preencher o contrato;
+-- 2) dados do CONTRATANTE no cliente (pessoa física ou jurídica, endereço, representante);
+-- 3) contratos salvos (rascunhos e completos), só o dono lê e grava.
+
+-- 1. dados do contratado -------------------------------------------------------------------------
+alter table public.settings
+  add column if not exists business_person_type text not null default 'pf',
+  add column if not exists business_document text not null default '',
+  add column if not exists business_address text not null default '',
+  add column if not exists business_email text not null default '',
+  add column if not exists business_city text not null default '';
+
+alter table public.settings drop constraint if exists settings_contrato_campos;
+alter table public.settings add constraint settings_contrato_campos check (
+  business_person_type in ('pf', 'pj')
+  and char_length(business_document) <= 30
+  and char_length(business_address) <= 300
+  and char_length(business_email) <= 160
+  and char_length(business_city) <= 80
+);
+
+-- 2. dados do contratante no cliente (document já existe desde a 0002) -----------------------------
+alter table public.clients
+  add column if not exists person_type text not null default 'pf',
+  add column if not exists address text not null default '',
+  add column if not exists representative text not null default '';
+
+alter table public.clients drop constraint if exists clients_contrato_campos;
+alter table public.clients add constraint clients_contrato_campos check (
+  person_type in ('pf', 'pj')
+  and char_length(address) <= 300
+  and char_length(representative) <= 160
+);
+
+-- 3. contratos salvos -----------------------------------------------------------------------------
+create table if not exists public.contratos_gerados (
+  id uuid primary key default gen_random_uuid(),
+  client_id uuid references public.clients (id) on delete set null,
+  titulo text not null default '' check (char_length(titulo) <= 160),
+  dados jsonb not null check (jsonb_typeof(dados) = 'object' and octet_length(dados::text) <= 60000),
+  status text not null default 'rascunho' check (status in ('rascunho', 'completo')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists contratos_gerados_cliente_idx on public.contratos_gerados (client_id);
+create index if not exists contratos_gerados_recentes_idx on public.contratos_gerados (updated_at desc);
+
+alter table public.contratos_gerados enable row level security;
+drop policy if exists "contratos_gerados: só admin" on public.contratos_gerados;
+create policy "contratos_gerados: só admin" on public.contratos_gerados
+  for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+
+drop trigger if exists contratos_gerados_updated_at on public.contratos_gerados;
+create trigger contratos_gerados_updated_at before update on public.contratos_gerados
+  for each row execute function public.set_updated_at();
+
+-- versão do banco (npm run verificar)
+create or replace function public.versao_painel() returns integer
+language sql immutable set search_path = '' as $$ select 10 $$;
+grant execute on function public.versao_painel() to anon, authenticated;
+
 -- ===================== supabase/seed.sql
 -- Dados iniciais do painel. Pode rodar mais de uma vez sem problema.
 -- (As migrations já criam esta linha; o seed existe para garantir, caso alguém apague.)
@@ -1185,12 +1249,14 @@ drop trigger if exists demo_limite on public.leads;
 drop trigger if exists demo_limite on public.contracts;
 drop trigger if exists demo_limite on public.charges;
 drop trigger if exists demo_limite on public.client_notes;
+drop trigger if exists demo_limite on public.contratos_gerados;
 create trigger demo_limite before insert on public.clients for each row execute function public.demo_limite('60');
 create trigger demo_limite before insert on public.sites for each row execute function public.demo_limite('60');
 create trigger demo_limite before insert on public.leads for each row execute function public.demo_limite('60');
 create trigger demo_limite before insert on public.contracts for each row execute function public.demo_limite('60');
 create trigger demo_limite before insert on public.charges for each row execute function public.demo_limite('600');
 create trigger demo_limite before insert on public.client_notes for each row execute function public.demo_limite('200');
+create trigger demo_limite before insert on public.contratos_gerados for each row execute function public.demo_limite('100');
 
 -- ninguém envia imagens na demonstração (o app também bloqueia, isto é a garantia)
 drop policy if exists "marca: admin envia" on storage.objects;
@@ -1217,6 +1283,7 @@ $$;
 create or replace function public.demo_resetar() returns void
 language plpgsql security definer set search_path = '' as $$
 begin
+  delete from public.contratos_gerados;
   delete from public.leads;
   delete from public.clients; -- apaga junto sites, checagens, mensalidades, cobranças e anotações
   delete from public.settings;
@@ -1236,7 +1303,10 @@ begin
     company_name = 'Seu Estúdio',
     owner_name = 'Camila Rocha',
     whatsapp = '5511900000000',
-    pix_key = 'financeiro@seuestudio.exemplo'
+    pix_key = 'financeiro@seuestudio.exemplo',
+    business_email = 'contato@seuestudio.exemplo',
+    business_address = 'Rua Exemplo, 100, sala 2, Centro, São Paulo/SP',
+    business_city = 'São Paulo/SP'
   where id = 1;
 
   -- ---------------------------------------------------------------- clientes
@@ -1253,6 +1323,12 @@ begin
     ('c0000000-0000-4000-8000-000000000010', 'Paulo Henrique',  'Doceria Bem Casado',           '5511900000110', 'paulo@bemcasado.exemplo',      'ativo',     '', now() - interval '3 months'),
     ('c0000000-0000-4000-8000-000000000011', 'Carla Mendes',    'Imobiliária Chave Certa',      '5511900000111', 'carla@chavecerta.exemplo',     'pausado',   'Pausou a mensalidade por 3 meses (reforma do escritório).', now() - interval '9 months'),
     ('c0000000-0000-4000-8000-000000000012', 'André Souza',     'Barbearia Navalha de Ouro',    '5511900000112', 'andre@navalha.exemplo',        'cancelado', 'Fechou a loja física.', now() - interval '12 months');
+
+  -- dados para o contrato (fictícios; o CPF/CNPJ fica em branco de propósito)
+  update public.clients set person_type = 'pj', address = 'Rua das Padarias, 45, Centro, São Paulo/SP', representative = 'Helena Martins, sócia-administradora'
+    where id = 'c0000000-0000-4000-8000-000000000001';
+  update public.clients set address = 'Av. Exemplo, 900, apto 12, Campinas/SP'
+    where id = 'c0000000-0000-4000-8000-000000000004';
 
   -- ---------------------------------------------------------------- sites
   insert into public.sites (id, client_id, name, url, platform, domain, domain_expires_on, delivered_on, setup_price_cents, monitor) values

@@ -1,4 +1,5 @@
 import { ConfigConector, type TokenMCP } from "@/components/config/ConfigConector";
+import { ConfigContrato } from "@/components/config/ConfigContrato";
 import { ConfigIA } from "@/components/config/ConfigIA";
 import { DuasEtapas } from "@/components/config/DuasEtapas";
 import { FormularioMarca } from "@/components/config/FormularioMarca";
@@ -20,6 +21,7 @@ const CSVS = [
   ["cobrancas", "Cobranças"],
   ["vendas", "Funil de vendas"],
   ["anotacoes", "Anotações"],
+  ["contratos", "Contratos"],
 ] as const;
 
 export default async function ConfiguracoesPage({ searchParams }: { searchParams: Promise<{ "bem-vindo"?: string }> }) {
@@ -97,6 +99,10 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
             </div>
           </section>
         </div>
+      </div>
+
+      <div className="mt-3">
+        <ConfigContrato s={s} />
       </div>
 
       <div className="mt-3 grid items-start gap-3 xl:grid-cols-2">

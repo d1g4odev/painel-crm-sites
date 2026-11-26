@@ -76,6 +76,10 @@ export default async function ClientePage({ params, searchParams }: { params: Pr
               WhatsApp
             </LinkBotao>
           )}
+          <LinkBotao href={`/contratos?cliente=${id}`}>
+            <Icone nome="contrato" />
+            Gerar contrato
+          </LinkBotao>
           <LinkBotao href={`/clientes/${id}/editar`}>
             <Icone nome="editar" />
             Editar

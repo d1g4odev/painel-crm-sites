@@ -40,6 +40,7 @@ As migrations são arquivos SQL que criam tudo: tabelas, regras de segurança, r
    - `0007_sem_anonimos.sql`
    - `0008_ia.sql`
    - `0009_assistente_nome.sql`
+   - `0010_contrato.sql`
 4. Por fim rode `supabase/seed.sql`.
 
 > **Deu erro na 0004 falando de `pg_cron` ou `pg_net`?** Vá em **Database > Extensions**, procure `pg_cron` e ative. Faça o mesmo com `pg_net`. Depois rode a 0004 de novo. (Normalmente a própria migration já ativa as duas.)

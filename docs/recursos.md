@@ -36,6 +36,16 @@ Ficha do cliente com sites, mensalidade, histórico de cobranças e linha do tem
 |---|---|
 | ![Lista de clientes](imagens/telas/clientes-claro.webp) | ![Quadro do funil](imagens/telas/vendas-claro.webp) |
 
+## Contrato em PDF
+
+Gerador de contrato de prestação de serviços de criação de sites: você preenche em 5 etapas curtas (contratante, contratado, projeto, prazo e pagamento, foro e data) e o contrato vai se completando ao lado, como numa folha de papel. Campo vazio aparece destacado no texto; um clique nele leva ao campo. Quando tudo está certo (CPF e CNPJ conferidos pelo dígito, e-mail, valores), o painel avisa que o contrato está completo e libera o **PDF de verdade** (A4, numerado, assinaturas na mesma página). Os dados do cliente e os seus (Configurações > Dados para contratos) já entram sozinhos, e na ficha do cliente tem o botão **Gerar contrato**. Os contratos ficam salvos para abrir, duplicar ou excluir.
+
+| Na tela | O PDF |
+|---|---|
+| ![Gerador de contrato com o contrato completo](imagens/telas/contratos-claro.webp) | ![Primeira página do PDF do contrato](imagens/telas/contrato-pdf.webp) |
+
+Modelo de referência. Para casos específicos, consulte um advogado.
+
 ## No celular
 Feito primeiro para o celular: barra de navegação embaixo, botões de 44 px e nada de rolar para o lado.
 
@@ -71,6 +81,7 @@ Como ligar e como a chave é protegida: [Inteligência artificial](ia.md).
 - Código sob a **licença MIT** ([`LICENSE`](../LICENSE)). Pode usar, mudar, vender e entregar a clientes.
 - **Ícones 3D** e **mascote do assistente (robô)**: arte própria do projeto, licença MIT (`public/icones-3d/`, `public/assistente/`; originais em [`design-fonte/`](design-fonte/README.md)).
 - Ícones de traço: desenhos próprios, alguns adaptados do **Lucide** (licença ISC, https://lucide.dev).
-- Fonte **Geist** (SIL Open Font License), via pacote `geist`.
+- Fontes **Geist** (SIL Open Font License, via pacote `geist`) e **Tinos** (SIL Open Font License, `public/fontes/`, usada no contrato e no PDF).
 - IA: **Vercel AI SDK** (`ai` e provedores `@ai-sdk/*`, Apache-2.0), **OpenRouter provider** (Apache-2.0), **MCP TypeScript SDK** (`@modelcontextprotocol/sdk`, MIT) e **Zod** (MIT).
+- PDF do contrato: **@react-pdf/renderer** (MIT).
 - Bibliotecas: **GSAP** (licença gratuita da GreenSock), **Motion** (MIT), **Three.js** e **react-three-fiber** (MIT), **Supabase** e **Next.js** (MIT/Apache).

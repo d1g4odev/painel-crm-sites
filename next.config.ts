@@ -8,11 +8,13 @@ const wsOrigin = supabaseOrigin.replace(/^http/, "ws");
 // domínio, libere o domínio aqui, senão o navegador bloqueia.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  // 'wasm-unsafe-eval' só permite compilar WebAssembly (o motor de layout do PDF do contrato); não libera eval de JS
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabaseOrigin}`,
   "font-src 'self'",
-  `connect-src 'self' ${supabaseOrigin} ${wsOrigin}`,
+  // data: para o WebAssembly embutido do gerador de PDF (carregado com fetch de um data: URL)
+  `connect-src 'self' data: ${supabaseOrigin} ${wsOrigin}`,
   "frame-src 'none'",
   "frame-ancestors 'none'",
   "base-uri 'self'",

@@ -12,7 +12,10 @@ update public.settings set
   company_name = 'Seu Estúdio',
   owner_name = 'Camila Rocha',
   whatsapp = '5511900000000',
-  pix_key = 'financeiro@seuestudio.exemplo'
+  pix_key = 'financeiro@seuestudio.exemplo',
+  business_email = 'contato@seuestudio.exemplo',
+  business_address = 'Rua Exemplo, 100, sala 2, Centro, São Paulo/SP',
+  business_city = 'São Paulo/SP'
 where id = 1;
 
 -- ---------------------------------------------------------------- clientes
@@ -29,6 +32,12 @@ insert into public.clients (id, name, company, whatsapp, email, status, notes, c
   ('c0000000-0000-4000-8000-000000000010', 'Paulo Henrique',  'Doceria Bem Casado',           '5511900000110', 'paulo@bemcasado.exemplo',      'ativo',     '', now() - interval '3 months'),
   ('c0000000-0000-4000-8000-000000000011', 'Carla Mendes',    'Imobiliária Chave Certa',      '5511900000111', 'carla@chavecerta.exemplo',     'pausado',   'Pausou a mensalidade por 3 meses (reforma do escritório).', now() - interval '9 months'),
   ('c0000000-0000-4000-8000-000000000012', 'André Souza',     'Barbearia Navalha de Ouro',    '5511900000112', 'andre@navalha.exemplo',        'cancelado', 'Fechou a loja física.', now() - interval '12 months');
+
+-- dados para o contrato (fictícios; o CPF/CNPJ fica em branco de propósito)
+update public.clients set person_type = 'pj', address = 'Rua das Padarias, 45, Centro, São Paulo/SP', representative = 'Helena Martins, sócia-administradora'
+  where id = 'c0000000-0000-4000-8000-000000000001';
+update public.clients set address = 'Av. Exemplo, 900, apto 12, Campinas/SP'
+  where id = 'c0000000-0000-4000-8000-000000000004';
 
 -- ---------------------------------------------------------------- sites
 insert into public.sites (id, client_id, name, url, platform, domain, domain_expires_on, delivered_on, setup_price_cents, monitor) values

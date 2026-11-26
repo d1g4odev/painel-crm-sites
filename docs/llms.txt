@@ -1,6 +1,6 @@
 # Painel de gestão para quem vende sites
 
-> Painel (CRM) open source, em português do Brasil, para freelancers e pequenos estúdios que criam e mantêm sites: clientes, monitoramento dos sites a cada 5 minutos, mensalidades que geram cobranças sozinhas (com mensagem pronta no WhatsApp), funil de vendas, assistente de IA com a chave do próprio dono e conector MCP para Claude, ChatGPT e Cursor. Next.js 16 + Supabase + Vercel, planos grátis. Licença MIT.
+> Painel (CRM) open source, em português do Brasil, para freelancers e pequenos estúdios que criam e mantêm sites: clientes, monitoramento dos sites a cada 5 minutos, mensalidades que geram cobranças sozinhas (com mensagem pronta no WhatsApp), funil de vendas, gerador de contrato em PDF, assistente de IA com a chave do próprio dono e conector MCP para Claude, ChatGPT e Cursor. Next.js 16 + Supabase + Vercel, planos grátis. Licença MIT.
 
 Para colocar no ar pela primeira vez, siga o roteiro docs/instalacao/com-ia.md (este arquivo fica em docs/llms.txt), passo a passo, com checagem depois de cada passo. Nunca peça para a pessoa colar segredos no chat (senha do banco, chave secreta, chave de IA, código do conector, token do Telegram). O painel usa só duas variáveis públicas: NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Demonstração aberta: https://painel-open-source.vercel.app
 
@@ -33,6 +33,7 @@ Para colocar no ar pela primeira vez, siga o roteiro docs/instalacao/com-ia.md (
 - [0007_sem_anonimos.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0007_sem_anonimos.sql): conta anônima nunca vira dona
 - [0008_ia.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0008_ia.sql): chave de IA no Vault, ferramentas de leitura, códigos do conector MCP
 - [0009_assistente_nome.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0009_assistente_nome.sql): nome do assistente e versao_painel()
+- [0010_contrato.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0010_contrato.sql): gerador de contrato (dados do contratado e do contratante, contratos salvos)
 - [seed.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/seed.sql): linha de configurações
 
 ## Peças principais

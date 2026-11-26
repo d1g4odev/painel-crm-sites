@@ -60,12 +60,14 @@ drop trigger if exists demo_limite on public.leads;
 drop trigger if exists demo_limite on public.contracts;
 drop trigger if exists demo_limite on public.charges;
 drop trigger if exists demo_limite on public.client_notes;
+drop trigger if exists demo_limite on public.contratos_gerados;
 create trigger demo_limite before insert on public.clients for each row execute function public.demo_limite('60');
 create trigger demo_limite before insert on public.sites for each row execute function public.demo_limite('60');
 create trigger demo_limite before insert on public.leads for each row execute function public.demo_limite('60');
 create trigger demo_limite before insert on public.contracts for each row execute function public.demo_limite('60');
 create trigger demo_limite before insert on public.charges for each row execute function public.demo_limite('600');
 create trigger demo_limite before insert on public.client_notes for each row execute function public.demo_limite('200');
+create trigger demo_limite before insert on public.contratos_gerados for each row execute function public.demo_limite('100');
 
 -- ninguém envia imagens na demonstração (o app também bloqueia, isto é a garantia)
 drop policy if exists "marca: admin envia" on storage.objects;
@@ -92,6 +94,7 @@ $$;
 create or replace function public.demo_resetar() returns void
 language plpgsql security definer set search_path = '' as $$
 begin
+  delete from public.contratos_gerados;
   delete from public.leads;
   delete from public.clients; -- apaga junto sites, checagens, mensalidades, cobranças e anotações
   delete from public.settings;

@@ -7,7 +7,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 
-const VERSAO_ESPERADA = 9; // última migration: 0009
+const VERSAO_ESPERADA = 10; // última migration: 0010
 const NUM = String(VERSAO_ESPERADA).padStart(4, "0");
 let problemas = 0;
 const ok = (t) => console.log(`  ok      ${t}`);

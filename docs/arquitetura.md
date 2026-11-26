@@ -13,6 +13,7 @@ Como o painel é montado, onde fica cada coisa e por onde os dados passam. Para 
 | **pg_cron + pg_net** | Dentro do banco | Relógio: monitoramento a cada 5 min, cobranças do mês e limpeza diárias |
 | **Edge Function `monitorar`** | Supabase (Deno) | Abre cada site, mede o tempo, grava o resultado, avisa no Telegram |
 | **Vault** | Dentro do banco | Segredos: endereço e senha do monitoramento, chave de IA do dono |
+| **@react-pdf/renderer** | Navegador (baixado só no clique) | PDF do contrato, a partir do mesmo modelo da tela (`src/lib/contrato/modelo.ts`) |
 | **Provedor de IA** (opcional) | Anthropic, OpenAI, Google, DeepSeek ou OpenRouter | Responde o assistente, com a chave do próprio dono |
 
 O navegador só conhece duas variáveis públicas: `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. A chave secreta do Supabase **não é usada** pelo app.
@@ -43,7 +44,7 @@ flowchart LR
 │   ├── lib/              regras: actions/ (escritas), supabase/ (clientes e guarda do admin), ia/, mcp/, format, whatsapp, tema, monitor
 │   └── proxy.ts          o "middleware" do Next 16: protege todas as páginas
 ├── supabase/             tudo do banco
-│   ├── migrations/       0001..0009, rodar em ordem
+│   ├── migrations/       0001..0010, rodar em ordem
 │   ├── functions/        Edge Function monitorar
 │   ├── seed.sql          linha de configurações
 │   ├── exemplo/          dados fictícios para estudar (seed-exemplo.sql)

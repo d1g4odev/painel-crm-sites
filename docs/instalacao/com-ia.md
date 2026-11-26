@@ -56,6 +56,7 @@ Rodar **todas** as migrations de `supabase/migrations/`, **nesta ordem**, e depo
 0007_sem_anonimos.sql
 0008_ia.sql
 0009_assistente_nome.sql
+0010_contrato.sql
 supabase/seed.sql
 ```
 
@@ -73,13 +74,13 @@ Na pasta do projeto (clonada do GitHub):
 npm install
 npx supabase login                         # abre o navegador [HUMANO]
 npx supabase link --project-ref <REF>      # pede a senha do banco: a pessoa digita no terminal, não no chat
-npx supabase db push --include-seed        # roda 0001..0009 e o seed.sql
+npx supabase db push --include-seed        # roda 0001..0010 e o seed.sql
 ```
 
 **Checagem (SQL Editor):**
 
 ```sql
-select public.versao_painel();   -- esperado: 9
+select public.versao_painel();   -- esperado: 10
 select count(*) from public.settings;   -- esperado: 1
 ```
 
@@ -224,7 +225,7 @@ Pelo conector a IA só **lê**. Código vazado: **Revogar** na mesma tela.
 
 ## 16. Checklist final
 
-- [ ] `select public.versao_painel();` = 9
+- [ ] `select public.versao_painel();` = 10
 - [ ] `cron.job` tem `monitorar-sites`, `gerar-cobrancas`, `limpar-checagens`
 - [ ] `vault.secrets` tem `monitor_url` e `monitor_secret`
 - [ ] Função `monitorar` responde 401 sem senha e 200 pelo `disparar_monitoramento()`
@@ -242,7 +243,7 @@ Pelo conector a IA só **lê**. Código vazado: **Revogar** na mesma tela.
 |---|---|---|
 | `extension "pg_cron" is not available` ou erro na 0004 | Extensão desligada | **Database > Extensions**: ligar `pg_cron` e `pg_net`; rodar a 0004 de novo |
 | `relation "public.xxx" does not exist` | Migration fora de ordem ou pulada | Rodar as que faltam na ordem do passo 3 |
-| `already exists` ao rodar migration | Ela já tinha rodado | Seguir para a próxima; `select public.versao_painel()` mostra até onde foi (se a função não existir, ainda falta a 0009) |
+| `already exists` ao rodar migration | Ela já tinha rodado | Seguir para a próxima; `select public.versao_painel()` mostra até onde foi (se a função não existir, ainda falta a 0009; se mostrar 9, falta a 0010) |
 | Tela de login em loop ou "Invalid API key" | Variável errada na Vercel | Conferir as duas do passo 8 (sem espaço, sem aspas) e fazer **Redeploy** |
 | "Cadastro fechado" ao criar a conta | Já existe um dono | Entrar com a conta existente. Para recomeçar: **Authentication > Users**, apagar o usuário |
 | E-mail de confirmação leva para `localhost` | Site URL não ajustada | Passo 10, item 1 |

@@ -10,7 +10,7 @@ Projeto Supabase da demonstração: `ubjhrrctnnvffyvfibak` (URL `https://ubjhrrc
 
 Cole **o arquivo inteiro** `supabase/demo-publica/instalar-demo.sql` e clique em **Run**. Ele contém, nesta ordem:
 
-1. todas as migrations (`supabase/migrations/0001` a `0009`);
+1. todas as migrations (`supabase/migrations/0001` a `0010`);
 2. `supabase/seed.sql`;
 3. `supabase/demo-publica/demo-modo.sql` (acesso para visitantes, limites, bloqueio de envio de imagens, `demo_resetar()` a cada hora, segredos do monitoramento gerados no próprio SQL e a primeira carga dos dados de exemplo).
 

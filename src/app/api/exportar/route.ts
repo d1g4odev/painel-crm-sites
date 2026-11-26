@@ -16,6 +16,7 @@ const TABELAS = {
   vendas: "leads",
   anotacoes: "client_notes",
   incidentes: "site_incidents",
+  contratos: "contratos_gerados",
 } as const;
 
 type Nome = keyof typeof TABELAS;

@@ -17,7 +17,7 @@ Um painel de gestão (CRM) de código aberto para quem cria e mantém sites para
 - **Clientes** com ficha completa: contato, sites, mensalidade, cobranças e anotações.
 - **Sites monitorados** a cada 5 minutos, com histórico de quedas e aviso no Telegram.
 - **Financeiro**: a cobrança do mês nasce sozinha e vai pronta para o WhatsApp, com Pix.
-- **Funil de vendas** em quadro, do primeiro contato ao cliente fechado.
+- **Funil de vendas** e **contrato em PDF** que se preenche enquanto você digita.
 - **Assistente de IA** que responde com os números do painel e só grava o que você confirmar.
 - **A sua marca** (nome, logo, cor), tema claro e escuro, no computador e no celular.
 
@@ -31,7 +31,7 @@ Um painel de gestão (CRM) de código aberto para quem cria e mantém sites para
   </tr>
   <tr>
     <td width="33%" valign="top"><a href="docs/imagens/telas/assistente-claro.webp"><img src="docs/imagens/telas/assistente-claro.webp" alt="Assistente de IA respondendo quem está devendo" width="100%"></a><br><sub><b>Assistente de IA</b>: pergunte em português</sub></td>
-    <td width="33%" valign="top"><a href="docs/imagens/telas/vendas-claro.webp"><img src="docs/imagens/telas/vendas-claro.webp" alt="Quadro do funil de vendas" width="100%"></a><br><sub><b>Funil de vendas</b>: do contato ao cliente</sub></td>
+    <td width="33%" valign="top"><a href="docs/imagens/telas/contratos-claro.webp"><img src="docs/imagens/telas/contratos-claro.webp" alt="Gerador de contrato com o contrato completo" width="100%"></a><br><sub><b>Contrato em PDF</b>: preenche ao vivo</sub></td>
     <td width="33%" valign="top"><a href="docs/imagens/telas/celular.webp"><img src="docs/imagens/telas/celular.webp" alt="Três telas do painel no celular" width="100%"></a><br><sub><b>No celular</b>: feito para a tela pequena</sub></td>
   </tr>
 </table>
@@ -75,4 +75,4 @@ Nunca me peça para colar senhas ou chaves secretas aqui no chat.
 ## Créditos
 
 Feito por [@devjuninho](https://x.com/devjuninho). Código sob [licença MIT](LICENSE): use, mude, venda e entregue a clientes.
-Ícones 3D e robô próprios (MIT), traços com base no Lucide (ISC), fonte Geist (OFL) e bibliotecas listadas em [Recursos](docs/recursos.md#créditos-das-bibliotecas).
+Ícones 3D e robô próprios (MIT), traços com base no Lucide (ISC), fontes Geist e Tinos (OFL), PDF com @react-pdf/renderer (MIT) e bibliotecas listadas em [Recursos](docs/recursos.md#créditos-das-bibliotecas).

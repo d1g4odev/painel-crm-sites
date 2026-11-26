@@ -9,6 +9,7 @@ export const ITENS: { href: string; nome: string; curto: string; icone: NomeIcon
   { href: "/sites", nome: "Sites", curto: "Sites", icone: "sites" },
   { href: "/financeiro", nome: "Financeiro", curto: "Financeiro", icone: "financeiro" },
   { href: "/vendas", nome: "Vendas", curto: "Vendas", icone: "vendas" },
+  { href: "/contratos", nome: "Contratos", curto: "Contratos", icone: "contrato" },
 ];
 
 const ativo = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
@@ -47,14 +48,14 @@ export function NavInferior({ alertas }: { alertas: Partial<Record<string, numbe
   const pathname = usePathname();
   return (
     <nav aria-label="Menu principal" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-6">
         {ITENS.map((i) => {
           const on = ativo(pathname, i.href);
           const n = alertas[i.href];
           return (
             <li key={i.href}>
-              <Link href={i.href} aria-current={on ? "page" : undefined} className={`relative flex min-h-[58px] flex-col items-center justify-center gap-1 text-[11px] ${on ? "font-medium text-primary-text" : "text-ink-3"}`}>
-                <span className={`grid h-7 w-12 place-items-center rounded-full transition-colors duration-150 ${on ? "bg-primary-soft-2" : ""}`}>
+              <Link href={i.href} aria-current={on ? "page" : undefined} className={`relative flex min-h-[58px] flex-col items-center justify-center gap-1 text-[10.5px] tracking-[-0.01em] ${on ? "font-medium text-primary-text" : "text-ink-3"}`}>
+                <span className={`grid h-7 w-11 place-items-center rounded-full transition-colors duration-150 ${on ? "bg-primary-soft-2" : ""}`}>
                   <Icone nome={i.icone} tocar={on} className="size-[19px]" />
                 </span>
                 {i.curto}

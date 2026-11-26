@@ -34,5 +34,10 @@ export const lerSettings = cache(async (): Promise<Settings> => {
     pix_key: data?.pix_key ?? "",
     charge_template: data?.charge_template ?? "",
     currency: "BRL",
+    business_person_type: data?.business_person_type === "pj" ? "pj" : "pf",
+    business_document: data?.business_document ?? "",
+    business_address: data?.business_address ?? "",
+    business_email: data?.business_email ?? "",
+    business_city: data?.business_city ?? "",
   };
 });

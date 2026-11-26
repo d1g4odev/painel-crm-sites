@@ -56,6 +56,7 @@ const PATHS = {
   enviarMsg: "M5 12h14M13 6l6 6-6 6",
   parar: "M7 7h10v10H7z",
   copiar: "M9 9h10v10H9zM5 15V5h10",
+  contrato: "M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7zM14 3v4h4M9 10h6M9 13h4M9 17.5c.9-1.3 1.7-1.3 2.3 0s1.5 1.2 2.7-.6",
   olho: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
   olhoFechado: "M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.9 0 3.5-.6 4.9-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2",
   plugue: "M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5",
@@ -134,6 +135,12 @@ const ANIMADOS: Partial<Record<NomeIcone, Animado>> = {
     partes: [
       { d: "M12 3.5 13.8 9a2 2 0 0 0 1.2 1.2l5.5 1.8-5.5 1.8a2 2 0 0 0-1.2 1.2L12 20.5 10.2 15A2 2 0 0 0 9 13.8L3.5 12 9 10.2A2 2 0 0 0 10.2 9z", anim: { scale: [1, 1.15, 1], rotate: [0, 12, 0] } }, // a estrela pulsa
       { d: "M19 3v4M17 5h4", anim: { scale: [1, 0.4, 1.2, 1], opacity: [1, 0.3, 1, 1] } }, // o brilho pisca
+    ],
+  },
+  contrato: {
+    partes: [
+      { d: "M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7zM14 3v4h4M9 10h6M9 13h4" },
+      { d: "M9 17.5c.9-1.3 1.7-1.3 2.3 0s1.5 1.2 2.7-.6", anim: { pathLength: [0, 1] } }, // a assinatura se desenha
     ],
   },
   calendario: { partes: [{ d: "M7 3v3M17 3v3", anim: { y: [0, -1.4, 0] } }, { d: "M4 8.5h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1" }] },

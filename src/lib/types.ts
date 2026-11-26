@@ -15,6 +15,12 @@ export type Settings = {
   pix_key: string;
   charge_template: string;
   currency: "BRL";
+  // dados do contratado, usados no gerador de contrato
+  business_person_type: "pf" | "pj";
+  business_document: string;
+  business_address: string;
+  business_email: string;
+  business_city: string;
 };
 
 export type Cliente = {
@@ -24,6 +30,9 @@ export type Cliente = {
   whatsapp: string;
   email: string;
   document: string;
+  person_type: "pf" | "pj";
+  address: string;
+  representative: string;
   notes: string;
   photo_url: string | null;
   status: ClienteStatus;

@@ -31,6 +31,23 @@ export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
             <option value="cancelado">Cancelado</option>
           </select>
         </Campo>
+        <fieldset className="grid gap-5 border-t border-line pt-5 sm:col-span-2 sm:grid-cols-2">
+          <legend className="float-left mb-1 w-full text-[14px] font-semibold sm:col-span-2">
+            Para o contrato <span className="font-normal text-ink-3">(opcional, preenche o gerador de contrato)</span>
+          </legend>
+          <Campo rotulo="Pessoa" nome="person_type">
+            <select id="person_type" name="person_type" defaultValue={cliente?.person_type ?? "pf"} className="input">
+              <option value="pf">Pessoa física (CPF)</option>
+              <option value="pj">Empresa (CNPJ)</option>
+            </select>
+          </Campo>
+          <Campo rotulo="Representante (empresa)" nome="representative" dica="Quem assina pela empresa. Ex.: Ana Souza, sócia.">
+            <input id="representative" name="representative" maxLength={160} defaultValue={cliente?.representative} className="input" autoComplete="off" />
+          </Campo>
+          <Campo rotulo="Endereço completo" nome="address" className="sm:col-span-2" dica="Rua, número, bairro, cidade e UF.">
+            <input id="address" name="address" maxLength={300} defaultValue={cliente?.address} className="input" autoComplete="off" />
+          </Campo>
+        </fieldset>
         <Campo rotulo="Observações" nome="notes" className="sm:col-span-2">
           <textarea id="notes" name="notes" maxLength={4000} defaultValue={cliente?.notes} className="input" placeholder="Como prefere ser contatado, o que foi combinado..." />
         </Campo>
