@@ -34,4 +34,4 @@ Os ícones do menu e dos botões ficam em `src/components/Icone.tsx`. O mapa `AN
 
 ## Usar com uma IA de código
 
-Os arquivos `CLAUDE.md` e `AGENTS.md` (mesmo conteúdo) explicam o projeto para o Claude Code, Cursor, Codex e outras. Eles trazem o mapa das pastas, as regras que não podem ser quebradas e exemplos de pedidos prontos.
+O arquivo `AGENTS.md` (que o Claude Code lê pelo `.claude/CLAUDE.md`) explica o projeto para o Claude Code, Cursor, Codex e outras. Ele traz o mapa das pastas, as regras que não podem ser quebradas e exemplos de pedidos prontos.

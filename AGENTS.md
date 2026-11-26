@@ -1,6 +1,6 @@
 # Guia para IAs de código: painel de gestão (CRM) para quem vende sites
 
-Este arquivo existe em duas cópias com o mesmo conteúdo: `AGENTS.md` (Codex, Cursor e outras) e `CLAUDE.md` (Claude Code). Se mudar um, mude o outro.
+Este é o guia único para IAs de código (Codex, Cursor e outras leem `AGENTS.md`). O Claude Code chega aqui pelo [`.claude/CLAUDE.md`](.claude/CLAUDE.md), que só importa este arquivo: edite só este.
 
 > **Primeira configuração (colocar o painel no ar do zero)?** Siga [`docs/instalacao/com-ia.md`](docs/instalacao/com-ia.md): roteiro numerado, com o que só a pessoa pode fazer, checagens e problemas comuns. Nunca peça para a pessoa colar segredos no chat. Para conferir a instalação: `npm run verificar`.
 
@@ -28,14 +28,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Supabase local: `npx supabase start`, `npx supabase db reset` (migrations + `supabase/seed.sql`), `npx supabase functions serve`.
 - Dados fictícios: `psql ... -f supabase/exemplo/seed-exemplo.sql`.
 - Prévia estática: `PREVIA_COOKIE="..." node scripts/previa/gerar-previa.mjs` (ver topo do arquivo).
-- `npm run verificar` confere a instalação (sem segredos). `npm run llms` refaz o `llms-full.txt` depois de mudar `llms.txt`, `docs/instalacao/com-ia.md` ou este arquivo.
+- `npm run verificar` confere a instalação (sem segredos). `npm run llms` refaz o `docs/llms-full.txt` depois de mudar `docs/llms.txt`, `docs/instalacao/com-ia.md` ou este arquivo.
 - Variáveis em `.env.example`: só `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. O app **não** usa a chave secreta e não deve passar a usar.
 
 ## Mapa
 
 Onde cada coisa mora (visão geral com diagramas em [`docs/arquitetura.md`](docs/arquitetura.md)):
 
-- `src/`: o app. `supabase/`: tudo do banco (migrations, função, seed, `exemplo/` e `demo-publica/`). `public/`: imagens servidas. `docs/`: documentação, `docs/imagens/` do README e `docs/design-fonte/` (arte original, não usada pelo app). `scripts/`: `verificar.mjs`, `previa/`, `docs/` (llms-full), `demo-publica/`. `previa/`: prévia estática gerada. `.github/`: modelos e CI.
+- `src/`: o app. `supabase/`: tudo do banco (migrations, função, seed, `exemplo/` e `demo-publica/`). `public/`: imagens servidas. `docs/`: documentação, `docs/imagens/` do README e `docs/design-fonte/` (arte original, não usada pelo app). `scripts/`: `verificar.mjs`, `previa/`, `docs/` (llms-full), `demo-publica/`. `previa/`: prévia estática gerada. `.github/`: modelos, CI, `CONTRIBUTING.md` e `SECURITY.md`. Na raiz ficam só os arquivos que as ferramentas exigem.
 - Documento novo vai em `docs/` e entra no índice `docs/README.md`. Imagem de documentação vai em `docs/imagens/`.
 
 | Caminho | O que faz |
@@ -70,14 +70,14 @@ Onde cada coisa mora (visão geral com diagramas em [`docs/arquitetura.md`](docs
 | `src/components/sites/` | `SaudeSites` (escolhe 3D ou SVG), `Cidade3D` (Three.js/react-three-fiber, import dinâmico), `CidadeIsometrica` (SVG no servidor), `tipos.ts` |
 | `src/components/graficos/` | `kit.tsx` (GraficoBarras, BarrasHorizontais, Rosca, GraficoLinha, BarrasDuplas: SVG próprio, GSAP, dica, tabela oculta), `BarrasChecagens`, `LinhaIncidentes` |
 | `supabase/migrations/0001..0009` | Base e acesso, clientes e vendas, sites e financeiro, monitoramento e cron, storage, gráficos (agregações), trava de contas anônimas, IA e conector, nome do assistente e `versao_painel()`. Rodar em ordem |
-| `docs/instalacao/com-ia.md`, `llms.txt`, `llms-full.txt` | Roteiro de primeira configuração para IAs e o índice do projeto (convenção llms.txt; `llms-full.txt` é gerado por `scripts/docs/gerar-llms.mjs`) |
+| `docs/instalacao/com-ia.md`, `docs/llms.txt`, `docs/llms-full.txt` | Roteiro de primeira configuração para IAs e o índice do projeto (convenção llms.txt; `llms-full.txt` é gerado por `scripts/docs/gerar-llms.mjs`) |
 | `docs/` | `README.md` (índice), `instalacao/` (passo a passo, com IA, no computador), `arquitetura.md`, `seguranca.md`, `ia.md`, `personalizar.md`, `limites-e-perguntas.md`, `demo-publica.md` |
 | `scripts/verificar.mjs` | `npm run verificar`: confere `.env.local`, conexão, `versao_painel()`, conta do dono e a função `monitorar` |
 | `supabase/functions/monitorar/index.ts` | Edge Function (Deno) que testa os sites e avisa no Telegram |
 | `supabase/exemplo/seed-exemplo.sql` | Dados fictícios com datas relativas a hoje. `.prints/` (prints de verificação) é local e ignorado |
 | `supabase/demo-publica/` | Só da demonstração aberta: `demo-modo.modelo.sql` (fonte), `demo-modo.sql` e `instalar-demo.sql` (gerados por `scripts/demo-publica/gerar-demo-sql.mjs`). Nunca entra na instalação do aluno |
 | `previa/` | Prévia estática gerada por `scripts/previa/gerar-previa.mjs` (capa, CSS e JS próprios em `scripts/previa/modelo/`). Não é usada pelo app; não edite à mão |
-| `.github/` | Modelos de issue (bug, sugestão) e PR, e `workflows/ci.yml` (lint + build) |
+| `.github/` | Modelos de issue (bug, sugestão) e PR, `workflows/ci.yml` (lint, links e build), `CONTRIBUTING.md`, `SECURITY.md` |
 
 ## Banco (resumo)
 

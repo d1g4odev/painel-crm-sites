@@ -6,7 +6,9 @@ Todas as versões abaixo são de 2026-11-26.
 
 - Pastas por assunto: `supabase/exemplo/` e `supabase/demo-publica/`, `docs/instalacao/`, `docs/imagens/`, `docs/design-fonte/`, `scripts/previa/`, `scripts/docs/`, `scripts/demo-publica/`.
 - README mais curto, com começo rápido e links; documentação dividida em `docs/` (arquitetura com diagramas, segurança, IA, personalizar, limites e perguntas).
-- `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `.editorconfig`, modelos de issue e PR, CI com lint e build.
+- `CONTRIBUTING.md` e `SECURITY.md` em `.github/`, este `CHANGELOG.md` e o `llms.txt` em `docs/`, `.claude/CLAUDE.md` importando o `AGENTS.md`: na raiz ficam só os arquivos que as ferramentas exigem.
+- README compacto com galeria em grade; descrições longas em `docs/recursos.md`.
+- `.editorconfig`, modelos de issue e PR, CI com lint, links e build.
 
 ## 0.6: Assistente com mascote e repositório pronto para IA
 

@@ -50,11 +50,11 @@ flowchart LR
 │   └── demo-publica/     SQL só da demonstração aberta (quem mantém o projeto)
 ├── public/               imagens servidas pelo app (ícones 3D, robô, capa, textura)
 ├── previa/               prévia estática: dois cliques em index.html
-├── docs/                 documentação, imagens do README e arte-fonte
+├── docs/                 documentação, imagens do README, arte-fonte, CHANGELOG e llms.txt / llms-full.txt (índice para IAs)
 ├── scripts/              verificar.mjs, previa/ (gerador da prévia), docs/ (llms-full), demo-publica/ (SQL da demo)
-├── .github/              modelos de issue e PR, CI (lint + build)
-├── llms.txt, llms-full.txt   índice do projeto para IAs
-└── AGENTS.md = CLAUDE.md     guia para IAs de código
+├── .github/              modelos de issue e PR, CI, CONTRIBUTING.md, SECURITY.md
+├── .claude/CLAUDE.md     só importa o AGENTS.md (para o Claude Code)
+└── AGENTS.md             guia para IAs de código
 ```
 
 Cada tela do painel é um componente de servidor em `src/app/(painel)/...` que lê o banco com a sessão do dono. Toda escrita é uma **server action** em `src/lib/actions/`, que começa com `assertAdmin()`, valida os campos e termina em `revalidar()`.

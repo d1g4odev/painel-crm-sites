@@ -4,6 +4,7 @@ Comece pelo [README](../README.md) para ver o que o painel faz. Depois:
 
 | Quero... | Leia |
 |---|---|
+| Ver tudo o que o painel faz | [Recursos](recursos.md) |
 | Colocar o painel no ar, sozinho | [Instalação passo a passo](instalacao/passo-a-passo.md) |
 | Que uma IA me guie na instalação | [Roteiro para IA](instalacao/com-ia.md) (cole o prompt do README) |
 | Rodar no meu computador | [No computador](instalacao/no-computador.md) |
@@ -14,7 +15,9 @@ Comece pelo [README](../README.md) para ver o que o painel faz. Depois:
 | Entender como tudo se encaixa | [Arquitetura](arquitetura.md) |
 | Mexer no código com uma IA | [`AGENTS.md`](../AGENTS.md) |
 | Manter a demonstração pública | [Demonstração pública](demo-publica.md) (só para quem mantém o projeto) |
-| Contribuir | [`CONTRIBUTING.md`](../CONTRIBUTING.md) |
+| Contribuir | [`CONTRIBUTING.md`](../.github/CONTRIBUTING.md) |
+| Ver o que mudou em cada versão | [CHANGELOG](CHANGELOG.md) |
+| Dar o projeto para uma IA ler | [`llms.txt`](llms.txt) e [`llms-full.txt`](llms-full.txt) |
 
 Pastas desta documentação:
 

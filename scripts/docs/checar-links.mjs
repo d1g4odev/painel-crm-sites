@@ -1,4 +1,4 @@
-// Confere links e imagens dos .md (e do llms.txt): arquivo existe? âncora (#titulo) existe?
+// Confere links e imagens dos .md (e do docs/llms.txt): arquivo existe? âncora (#titulo) existe?
 // Links do próprio repositório no GitHub (raw ou blob/main) também são conferidos no disco. Rode: npm run links
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -6,7 +6,7 @@ import path from "node:path";
 
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..", "..");
 const REPO = /^https:\/\/(?:raw\.githubusercontent\.com\/d1g4odev\/painel-crm-sites\/main|github\.com\/d1g4odev\/painel-crm-sites\/(?:blob|tree)\/main)\/(.*)$/;
-const arquivos = execSync("git ls-files --cached --others --exclude-standard '*.md' llms.txt", { cwd: RAIZ, encoding: "utf8" }).split("\n").filter(Boolean).filter((f) => existsSync(path.join(RAIZ, f)));
+const arquivos = execSync("git ls-files --cached --others --exclude-standard '*.md' docs/llms.txt", { cwd: RAIZ, encoding: "utf8" }).split("\n").filter(Boolean).filter((f) => existsSync(path.join(RAIZ, f)));
 
 // slug igual ao do GitHub
 function ancoras(arq) {

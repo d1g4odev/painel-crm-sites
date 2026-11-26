@@ -2,7 +2,7 @@
 
 > Painel (CRM) open source, em português do Brasil, para freelancers e pequenos estúdios que criam e mantêm sites: clientes, monitoramento dos sites a cada 5 minutos, mensalidades que geram cobranças sozinhas (com mensagem pronta no WhatsApp), funil de vendas, assistente de IA com a chave do próprio dono e conector MCP para Claude, ChatGPT e Cursor. Next.js 16 + Supabase + Vercel, planos grátis. Licença MIT.
 
-Para colocar no ar pela primeira vez, siga o roteiro docs/instalacao/com-ia.md, passo a passo, com checagem depois de cada passo. Nunca peça para a pessoa colar segredos no chat (senha do banco, chave secreta, chave de IA, código do conector, token do Telegram). O painel usa só duas variáveis públicas: NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Demonstração aberta: https://painel-open-source.vercel.app
+Para colocar no ar pela primeira vez, siga o roteiro docs/instalacao/com-ia.md (este arquivo fica em docs/llms.txt), passo a passo, com checagem depois de cada passo. Nunca peça para a pessoa colar segredos no chat (senha do banco, chave secreta, chave de IA, código do conector, token do Telegram). O painel usa só duas variáveis públicas: NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Demonstração aberta: https://painel-open-source.vercel.app
 
 ## Comece aqui
 
@@ -12,6 +12,7 @@ Para colocar no ar pela primeira vez, siga o roteiro docs/instalacao/com-ia.md, 
 
 ## Documentação
 
+- [Recursos](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/recursos.md): tudo o que cada tela faz
 - [Índice da documentação](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/README.md)
 - [Instalação passo a passo](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/instalacao/passo-a-passo.md): o mesmo caminho, escrito para pessoas
 - [Rodar no computador](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/instalacao/no-computador.md): Supabase local, dados de exemplo e comandos
@@ -42,7 +43,7 @@ Para colocar no ar pela primeira vez, siga o roteiro docs/instalacao/com-ia.md, 
 
 ## Opcional
 
-- [Guia completo num arquivo só](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/llms-full.txt): este índice, o roteiro de instalação, a arquitetura e o AGENTS.md juntos
+- [Guia completo num arquivo só](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/llms-full.txt): este índice, o roteiro de instalação, a arquitetura e o AGENTS.md juntos
 - [Dados de exemplo](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/exemplo/seed-exemplo.sql): só para projeto de teste
 - [Demonstração pública](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/demo-publica.md): para quem mantém o projeto, não para a instalação do aluno
-- [Como contribuir](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/CONTRIBUTING.md)
+- [Como contribuir](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/.github/CONTRIBUTING.md)

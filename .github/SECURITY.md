@@ -21,4 +21,4 @@ Conte o que encontrou, como repetir e o impacto que imagina. Não inclua dados r
 
 ## Para quem instala
 
-Siga [Segurança, em português claro](docs/seguranca.md): use só a chave publicável no app, ative a 2FA e coloque limite de gasto na conta do provedor de IA.
+Siga [Segurança, em português claro](../docs/seguranca.md): use só a chave publicável no app, ative a 2FA e coloque limite de gasto na conta do provedor de IA.

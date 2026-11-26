@@ -2,7 +2,7 @@
 
 > Painel (CRM) open source, em português do Brasil, para freelancers e pequenos estúdios que criam e mantêm sites: clientes, monitoramento dos sites a cada 5 minutos, mensalidades que geram cobranças sozinhas (com mensagem pronta no WhatsApp), funil de vendas, assistente de IA com a chave do próprio dono e conector MCP para Claude, ChatGPT e Cursor. Next.js 16 + Supabase + Vercel, planos grátis. Licença MIT.
 
-Para colocar no ar pela primeira vez, siga o roteiro docs/instalacao/com-ia.md, passo a passo, com checagem depois de cada passo. Nunca peça para a pessoa colar segredos no chat (senha do banco, chave secreta, chave de IA, código do conector, token do Telegram). O painel usa só duas variáveis públicas: NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Demonstração aberta: https://painel-open-source.vercel.app
+Para colocar no ar pela primeira vez, siga o roteiro docs/instalacao/com-ia.md (este arquivo fica em docs/llms.txt), passo a passo, com checagem depois de cada passo. Nunca peça para a pessoa colar segredos no chat (senha do banco, chave secreta, chave de IA, código do conector, token do Telegram). O painel usa só duas variáveis públicas: NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Demonstração aberta: https://painel-open-source.vercel.app
 
 ## Comece aqui
 
@@ -12,6 +12,7 @@ Para colocar no ar pela primeira vez, siga o roteiro docs/instalacao/com-ia.md, 
 
 ## Documentação
 
+- [Recursos](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/recursos.md): tudo o que cada tela faz
 - [Índice da documentação](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/README.md)
 - [Instalação passo a passo](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/instalacao/passo-a-passo.md): o mesmo caminho, escrito para pessoas
 - [Rodar no computador](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/instalacao/no-computador.md): Supabase local, dados de exemplo e comandos
@@ -42,10 +43,10 @@ Para colocar no ar pela primeira vez, siga o roteiro docs/instalacao/com-ia.md, 
 
 ## Opcional
 
-- [Guia completo num arquivo só](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/llms-full.txt): este índice, o roteiro de instalação, a arquitetura e o AGENTS.md juntos
+- [Guia completo num arquivo só](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/llms-full.txt): este índice, o roteiro de instalação, a arquitetura e o AGENTS.md juntos
 - [Dados de exemplo](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/exemplo/seed-exemplo.sql): só para projeto de teste
 - [Demonstração pública](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/demo-publica.md): para quem mantém o projeto, não para a instalação do aluno
-- [Como contribuir](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/CONTRIBUTING.md)
+- [Como contribuir](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/.github/CONTRIBUTING.md)
 
 ---
 
@@ -362,11 +363,11 @@ flowchart LR
 │   └── demo-publica/     SQL só da demonstração aberta (quem mantém o projeto)
 ├── public/               imagens servidas pelo app (ícones 3D, robô, capa, textura)
 ├── previa/               prévia estática: dois cliques em index.html
-├── docs/                 documentação, imagens do README e arte-fonte
+├── docs/                 documentação, imagens do README, arte-fonte, CHANGELOG e llms.txt / llms-full.txt (índice para IAs)
 ├── scripts/              verificar.mjs, previa/ (gerador da prévia), docs/ (llms-full), demo-publica/ (SQL da demo)
-├── .github/              modelos de issue e PR, CI (lint + build)
-├── llms.txt, llms-full.txt   índice do projeto para IAs
-└── AGENTS.md = CLAUDE.md     guia para IAs de código
+├── .github/              modelos de issue e PR, CI, CONTRIBUTING.md, SECURITY.md
+├── .claude/CLAUDE.md     só importa o AGENTS.md (para o Claude Code)
+└── AGENTS.md             guia para IAs de código
 ```
 
 Cada tela do painel é um componente de servidor em `src/app/(painel)/...` que lê o banco com a sessão do dono. Toda escrita é uma **server action** em `src/lib/actions/`, que começa com `assertAdmin()`, valida os campos e termina em `revalidar()`.
@@ -432,7 +433,7 @@ Mudança de banco é sempre **migration nova numerada** em `supabase/migrations/
 
 # Guia para IAs de código: painel de gestão (CRM) para quem vende sites
 
-Este arquivo existe em duas cópias com o mesmo conteúdo: `AGENTS.md` (Codex, Cursor e outras) e `CLAUDE.md` (Claude Code). Se mudar um, mude o outro.
+Este é o guia único para IAs de código (Codex, Cursor e outras leem `AGENTS.md`). O Claude Code chega aqui pelo [`.claude/CLAUDE.md`](.claude/CLAUDE.md), que só importa este arquivo: edite só este.
 
 > **Primeira configuração (colocar o painel no ar do zero)?** Siga [`docs/instalacao/com-ia.md`](docs/instalacao/com-ia.md): roteiro numerado, com o que só a pessoa pode fazer, checagens e problemas comuns. Nunca peça para a pessoa colar segredos no chat. Para conferir a instalação: `npm run verificar`.
 
@@ -450,14 +451,14 @@ Quem usa este projeto são alunos de um curso de criação e venda de sites, mon
 - Supabase local: `npx supabase start`, `npx supabase db reset` (migrations + `supabase/seed.sql`), `npx supabase functions serve`.
 - Dados fictícios: `psql ... -f supabase/exemplo/seed-exemplo.sql`.
 - Prévia estática: `PREVIA_COOKIE="..." node scripts/previa/gerar-previa.mjs` (ver topo do arquivo).
-- `npm run verificar` confere a instalação (sem segredos). `npm run llms` refaz o `llms-full.txt` depois de mudar `llms.txt`, `docs/instalacao/com-ia.md` ou este arquivo.
+- `npm run verificar` confere a instalação (sem segredos). `npm run llms` refaz o `docs/llms-full.txt` depois de mudar `docs/llms.txt`, `docs/instalacao/com-ia.md` ou este arquivo.
 - Variáveis em `.env.example`: só `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. O app **não** usa a chave secreta e não deve passar a usar.
 
 ## Mapa
 
 Onde cada coisa mora (visão geral com diagramas em [`docs/arquitetura.md`](docs/arquitetura.md)):
 
-- `src/`: o app. `supabase/`: tudo do banco (migrations, função, seed, `exemplo/` e `demo-publica/`). `public/`: imagens servidas. `docs/`: documentação, `docs/imagens/` do README e `docs/design-fonte/` (arte original, não usada pelo app). `scripts/`: `verificar.mjs`, `previa/`, `docs/` (llms-full), `demo-publica/`. `previa/`: prévia estática gerada. `.github/`: modelos e CI.
+- `src/`: o app. `supabase/`: tudo do banco (migrations, função, seed, `exemplo/` e `demo-publica/`). `public/`: imagens servidas. `docs/`: documentação, `docs/imagens/` do README e `docs/design-fonte/` (arte original, não usada pelo app). `scripts/`: `verificar.mjs`, `previa/`, `docs/` (llms-full), `demo-publica/`. `previa/`: prévia estática gerada. `.github/`: modelos, CI, `CONTRIBUTING.md` e `SECURITY.md`. Na raiz ficam só os arquivos que as ferramentas exigem.
 - Documento novo vai em `docs/` e entra no índice `docs/README.md`. Imagem de documentação vai em `docs/imagens/`.
 
 | Caminho | O que faz |
@@ -492,14 +493,14 @@ Onde cada coisa mora (visão geral com diagramas em [`docs/arquitetura.md`](docs
 | `src/components/sites/` | `SaudeSites` (escolhe 3D ou SVG), `Cidade3D` (Three.js/react-three-fiber, import dinâmico), `CidadeIsometrica` (SVG no servidor), `tipos.ts` |
 | `src/components/graficos/` | `kit.tsx` (GraficoBarras, BarrasHorizontais, Rosca, GraficoLinha, BarrasDuplas: SVG próprio, GSAP, dica, tabela oculta), `BarrasChecagens`, `LinhaIncidentes` |
 | `supabase/migrations/0001..0009` | Base e acesso, clientes e vendas, sites e financeiro, monitoramento e cron, storage, gráficos (agregações), trava de contas anônimas, IA e conector, nome do assistente e `versao_painel()`. Rodar em ordem |
-| `docs/instalacao/com-ia.md`, `llms.txt`, `llms-full.txt` | Roteiro de primeira configuração para IAs e o índice do projeto (convenção llms.txt; `llms-full.txt` é gerado por `scripts/docs/gerar-llms.mjs`) |
+| `docs/instalacao/com-ia.md`, `docs/llms.txt`, `docs/llms-full.txt` | Roteiro de primeira configuração para IAs e o índice do projeto (convenção llms.txt; `llms-full.txt` é gerado por `scripts/docs/gerar-llms.mjs`) |
 | `docs/` | `README.md` (índice), `instalacao/` (passo a passo, com IA, no computador), `arquitetura.md`, `seguranca.md`, `ia.md`, `personalizar.md`, `limites-e-perguntas.md`, `demo-publica.md` |
 | `scripts/verificar.mjs` | `npm run verificar`: confere `.env.local`, conexão, `versao_painel()`, conta do dono e a função `monitorar` |
 | `supabase/functions/monitorar/index.ts` | Edge Function (Deno) que testa os sites e avisa no Telegram |
 | `supabase/exemplo/seed-exemplo.sql` | Dados fictícios com datas relativas a hoje. `.prints/` (prints de verificação) é local e ignorado |
 | `supabase/demo-publica/` | Só da demonstração aberta: `demo-modo.modelo.sql` (fonte), `demo-modo.sql` e `instalar-demo.sql` (gerados por `scripts/demo-publica/gerar-demo-sql.mjs`). Nunca entra na instalação do aluno |
 | `previa/` | Prévia estática gerada por `scripts/previa/gerar-previa.mjs` (capa, CSS e JS próprios em `scripts/previa/modelo/`). Não é usada pelo app; não edite à mão |
-| `.github/` | Modelos de issue (bug, sugestão) e PR, e `workflows/ci.yml` (lint + build) |
+| `.github/` | Modelos de issue (bug, sugestão) e PR, `workflows/ci.yml` (lint, links e build), `CONTRIBUTING.md`, `SECURITY.md` |
 
 ## Banco (resumo)
 

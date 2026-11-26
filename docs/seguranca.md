@@ -11,4 +11,4 @@
 - **Conector MCP com código próprio.** O banco guarda só o hash (SHA-256) do código de cada conexão; dá para revogar uma a uma. A rota `/api/mcp` usa só a chave publicável e uma função `security definer` que confere o código antes de qualquer leitura. Pelo conector, a IA não altera nada. Quando o código vai **na URL** (Claude e ChatGPT), ele aparece nos logs de requisição da sua Vercel, que só você vê; onde o app aceita cabeçalho (Claude Code, Cursor), prefira o `Authorization: Bearer`.
 - **Sessão de 90 dias** só quando você marca "Manter conectado"; sem isso, fechar o navegador desloga.
 
-Achou uma falha? Veja [como avisar com segurança](../SECURITY.md).
+Achou uma falha? Veja [como avisar com segurança](../.github/SECURITY.md).
