@@ -7,5 +7,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // tudo passa pelo proxy, menos arquivos estáticos
-  matcher: ["/((?!_next/static|_next/image|icones-3d|favicon.ico|icon.svg|robots.txt).*)"],
+  // (pastas de public/ e qualquer imagem ou fonte, senão o login redireciona o arquivo)
+  matcher: [
+    "/((?!_next/static|_next/image|icones-3d|capa|textura|favicon.ico|icon.svg|robots.txt|.*\\.(?:webp|png|jpg|jpeg|gif|svg|ico|avif|woff2?)$).*)",
+  ],
 };
