@@ -2,6 +2,8 @@
 
 Isto **não** é para a instalação do aluno. É o painel aberto em que qualquer pessoa entra sem login, testa tudo no celular e, a cada hora, os dados voltam ao exemplo.
 
+Endereço público: https://painel-open-source.vercel.app
+
 Projeto Supabase da demonstração: `ubjhrrctnnvffyvfibak` (URL `https://ubjhrrctnnvffyvfibak.supabase.co`).
 
 ## 1. Banco (SQL Editor do projeto da demonstração)

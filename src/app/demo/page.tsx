@@ -4,7 +4,8 @@ import { cookies } from "next/headers";
 import { LinkSobreDemo } from "@/components/demo/BoasVindas";
 import { KitMarca } from "@/components/demo/KitMarca";
 import { BotaoTema } from "@/components/shell/BotaoTema";
-import { MODO_DEMO, REPO_URL } from "@/lib/demo";
+import { LogoGitHub, LogoX } from "@/components/demo/MarcasSvg";
+import { AUTOR, MODO_DEMO, REPO_URL } from "@/lib/demo";
 import { lerMarca } from "@/lib/marca";
 import "./capa.css";
 
@@ -64,6 +65,14 @@ export default async function CapaDemo({ searchParams }: { searchParams: Promise
 
         <main className="capa-meio">
           <section className="capa-texto" aria-labelledby="titulo">
+            <a className="capa-autor" href={AUTOR.url} target="_blank" rel="noopener noreferrer">
+              <span className="capa-autor-x">
+                <LogoX />
+              </span>
+              <span>
+                Feito por <strong>{AUTOR.nome}</strong>
+              </span>
+            </a>
             <h1 id="titulo" className="capa-titulo">
               O painel de gestão do{" "}
               <span className="capa-titulo-marca" data-alvo="nome">
@@ -80,11 +89,14 @@ export default async function CapaDemo({ searchParams }: { searchParams: Promise
                   <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </Link>
-              <a className="capa-link" href={`${REPO_URL}#readme`} target="_blank" rel="noopener noreferrer">
-                Quer o seu? Código no GitHub
+              <a className="btn capa-baixar" href={REPO_URL} target="_blank" rel="noopener noreferrer">
+                <LogoGitHub />
+                Baixar o projeto open source
               </a>
-              <span className="capa-mit">Código aberto (MIT)</span>
-              <LinkSobreDemo className="capa-mit underline underline-offset-2" />
+              <div className="capa-links">
+                <span className="capa-mit">Código aberto (MIT)</span>
+                <LinkSobreDemo className="capa-mit min-h-[32px] underline underline-offset-2" />
+              </div>
             </div>
             {erro && (
               <p className="capa-erro mt-3" role="alert">

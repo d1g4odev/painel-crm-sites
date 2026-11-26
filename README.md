@@ -2,6 +2,12 @@
   <img src="docs/capa.png" alt="Painel de gestão para quem vende sites" width="100%">
 </p>
 
+<p align="center">
+  <a href="https://painel-open-source.vercel.app"><img alt="Ver a demonstração" src="https://img.shields.io/badge/Ver%20a%20demonstra%C3%A7%C3%A3o-painel--open--source.vercel.app-4a47d6?style=for-the-badge&logo=vercel&logoColor=white" height="36"></a>
+  <br>
+  <a href="https://painel-open-source.vercel.app"><strong>Ver a demonstração</strong></a>: entra sem login, funciona no celular e os dados voltam ao exemplo a cada hora.
+</p>
+
 <h1 align="center">Painel de gestão para quem vende sites</h1>
 
 <p align="center">
@@ -347,7 +353,7 @@ Comandos do dia a dia: `npm run dev`, `npm run lint`, `npm run build`.
 
 ## Demonstração pública (para quem mantém o projeto)
 
-O mesmo código roda como demonstração aberta: com `NEXT_PUBLIC_MODO_DEMO=1`, quem chega vê uma capa, entra sem login (sessão anônima do Supabase), testa tudo e, a cada hora, os dados voltam ao exemplo. Envio de imagens, 2FA e exportação ficam bloqueados. O SQL disso fica **fora** das migrations (`demo/demo-modo.sql`), então nunca entra na instalação de um aluno. Passo a passo em [`demo/LEIA-DEMO.md`](demo/LEIA-DEMO.md). Para o seu painel, ignore esta seção.
+O mesmo código roda como demonstração aberta ([painel-open-source.vercel.app](https://painel-open-source.vercel.app)): com `NEXT_PUBLIC_MODO_DEMO=1`, quem chega vê uma capa, entra sem login (sessão anônima do Supabase), testa tudo e, a cada hora, os dados voltam ao exemplo. Envio de imagens, 2FA e exportação ficam bloqueados. O SQL disso fica **fora** das migrations (`demo/demo-modo.sql`), então nunca entra na instalação de um aluno. Passo a passo em [`demo/LEIA-DEMO.md`](demo/LEIA-DEMO.md). Para o seu painel, ignore esta seção.
 
 ## Perguntas frequentes
 
@@ -381,6 +387,8 @@ src/components/sites/       a cena 3D da saúde dos sites e a versão desenhada
 ```
 
 ## Créditos e licença
+
+- **Autor:** [@devjuninho](https://x.com/devjuninho).
 
 - Código sob a **licença MIT** (arquivo `LICENSE`). Pode usar, mudar, vender e entregar a clientes.
 - **Ícones 3D próprios do projeto, licença MIT**, gerados para este painel.

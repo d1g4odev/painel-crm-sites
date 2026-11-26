@@ -739,6 +739,23 @@ body::before {
   width: 100%;
   min-height: 48px;
 }
+.bv-acoes .btn svg {
+  width: 18px;
+  height: 18px;
+}
+.bv-autor {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.bv-autor a {
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 3px;
+}
 /* celular: vira painel que sobe de baixo */
 @media (max-width: 560px) {
   .boas-vindas {
@@ -764,4 +781,14 @@ body::before {
   .boas-vindas[open]::backdrop {
     animation: none;
   }
+}
+/* botão "Baixar o projeto open source" dentro do pop-up (a capa tem o mesmo estilo em demo/capa.css) */
+.boas-vindas .capa-baixar {
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 35%, transparent);
+  transition: box-shadow 200ms, transform 150ms;
+}
+.boas-vindas .capa-baixar:hover {
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--brand) 45%, transparent);
 }

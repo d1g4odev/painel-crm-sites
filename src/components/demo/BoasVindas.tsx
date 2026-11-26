@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { REPO_URL } from "@/lib/demo";
+import { AUTOR, REPO_URL } from "@/lib/demo";
+import { LogoGitHub } from "./MarcasSvg";
 import { Icone3D } from "../Icone3D";
 
 const CHAVE = "boas-vindas-demo";
@@ -69,10 +70,17 @@ export function BoasVindas() {
           <button type="button" className="btn btn-primary" onClick={fechar} autoFocus>
             Explorar a demonstração
           </button>
-          <a className="btn btn-secondary" href={REPO_URL} target="_blank" rel="noopener noreferrer">
-            Ver o código no GitHub
+          <a className="btn capa-baixar" href={REPO_URL} target="_blank" rel="noopener noreferrer">
+            <LogoGitHub />
+            Baixar o projeto open source
           </a>
         </div>
+        <p className="bv-autor">
+          Feito por{" "}
+          <a href={AUTOR.url} target="_blank" rel="noopener noreferrer">
+            {AUTOR.nome}
+          </a>
+        </p>
       </div>
     </dialog>
   );

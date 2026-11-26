@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { REPO_URL } from "@/lib/demo";
+import { AUTOR, REPO_URL } from "@/lib/demo";
 import { Icone } from "../Icone";
 import { LinkSobreDemo } from "./BoasVindas";
 
@@ -26,10 +26,14 @@ export function FaixaDemo() {
       <p className="min-w-0 flex-1 sm:flex-none">
         Demonstração aberta: os dados voltam ao exemplo a cada hora{minutos != null ? ` (a próxima em ${minutos} min)` : ""}.{" "}
         <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary-text underline underline-offset-2">
-          Quer o seu? Código no GitHub
+          Baixar o projeto
         </a>
         <span className="text-ink-3"> · </span>
         <LinkSobreDemo className="font-medium text-primary-text underline underline-offset-2" />
+        <span className="text-ink-3"> · por </span>
+        <a href={AUTOR.url} target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline underline-offset-2">
+          {AUTOR.nome}
+        </a>
       </p>
       <button
         type="button"

@@ -13,6 +13,9 @@ export const MODO_DEMO = process.env.NEXT_PUBLIC_MODO_DEMO === "1";
 
 export const REPO_URL = "https://github.com/d1g4odev/painel-crm-sites";
 
+/** Crédito do autor (só na demonstração e na prévia; o painel do aluno não mostra). */
+export const AUTOR = { nome: "@devjuninho", url: "https://x.com/devjuninho" } as const;
+
 export const AVISOS_DEMO = {
   upload: "Na demonstração o envio de imagens fica desligado. No seu painel você envia a sua logo e a sua foto.",
   mfa: "Na demonstração a verificação em duas etapas fica desligada, porque a conta é compartilhada. No seu painel ela funciona normalmente.",
