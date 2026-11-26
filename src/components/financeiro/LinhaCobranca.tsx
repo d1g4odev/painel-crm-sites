@@ -33,7 +33,7 @@ export function LinhaCobranca({ c, hoje, s, mostrarCliente = true }: { c: Cobran
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {mostrarCliente && c.clients ? (
-              <Link href={`/clientes/${c.clients.id}`} className="truncate font-medium hover:underline">
+              <Link href={`/clientes/${c.clients.id}`} className="-my-2.5 truncate py-2.5 font-medium hover:underline">
                 {c.clients.name}
               </Link>
             ) : (

@@ -1029,15 +1029,20 @@ do $$
 declare
   v_ref text := current_setting('demo.ref', true);
   v_url text;
+  v_id uuid;
 begin
   if v_ref is null or v_ref = '' or v_ref = 'COLOQUE_O_REF_AQUI' then
     raise exception 'Troque COLOQUE_O_REF_AQUI (no topo do arquivo) pelo ref do projeto e rode de novo.';
   end if;
   -- para testar no Supabase local, coloque a URL inteira no lugar do ref
   v_url := case when v_ref like 'http%' then v_ref else 'https://' || v_ref || '.supabase.co/functions/v1/monitorar' end;
-  delete from vault.secrets where name in ('monitor_url', 'monitor_secret');
-  perform vault.create_secret(v_url, 'monitor_url');
-  perform vault.create_secret(encode(extensions.gen_random_bytes(24), 'hex'), 'monitor_secret');
+  -- cria ou atualiza (pode rodar este arquivo de novo sem erro)
+  select id into v_id from vault.secrets where name = 'monitor_url';
+  if v_id is null then perform vault.create_secret(v_url, 'monitor_url');
+  else perform vault.update_secret(v_id, v_url); end if;
+  select id into v_id from vault.secrets where name = 'monitor_secret';
+  if v_id is null then perform vault.create_secret(encode(extensions.gen_random_bytes(24), 'hex'), 'monitor_secret');
+  else perform vault.update_secret(v_id, encode(extensions.gen_random_bytes(24), 'hex')); end if;
 end;
 $$;
 

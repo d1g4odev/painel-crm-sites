@@ -167,7 +167,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
                   <li key={x.id} data-entra className="grid gap-x-6 gap-y-3 px-4 py-4 sm:px-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1.3fr)_auto] lg:items-center">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Link href={`/sites/${x.id}`} className="truncate font-medium hover:underline">
+                        <Link href={`/sites/${x.id}`} className="-my-2.5 truncate py-2.5 font-medium hover:underline">
                           {x.name}
                         </Link>
                         {x.monitor ? <StatusSite status={x.last_status} /> : <Selo>Sem monitorar</Selo>}
@@ -175,7 +175,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
                       </div>
                       <p className="mt-0.5 truncate text-[13px] text-ink-3">
                         {x.clients?.name} ·{" "}
-                        <a href={x.url} target="_blank" rel="noopener noreferrer" className="hover:text-ink hover:underline">
+                        <a href={x.url} target="_blank" rel="noopener noreferrer" className="-my-3 inline-block py-3 hover:text-ink hover:underline">
                           {x.url.replace(/^https?:\/\//, "")}
                         </a>
                       </p>

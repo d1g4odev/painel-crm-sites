@@ -290,7 +290,7 @@ function Agenda({ mes, hoje, cobrancas }: { mes: string; hoje: string; cobrancas
                         return (
                           <li key={c.id} className="flex items-center gap-2 text-[14px]">
                             <span className="num w-[92px] shrink-0 font-medium">{brl(c.amount_cents)}</span>
-                            <Link href={`/clientes/${c.client_id}`} className="min-w-0 flex-1 truncate text-ink-2 hover:text-ink hover:underline">
+                            <Link href={`/clientes/${c.client_id}`} className="-my-2.5 min-w-0 flex-1 truncate py-2.5 text-ink-2 hover:text-ink hover:underline">
                               {c.clients?.name}
                             </Link>
                             <Selo tom={sit === "pago" ? "bom" : sit === "atrasado" ? "ruim" : "neutro"}>{sit === "pago" ? "Pago" : sit === "atrasado" ? "Atrasado" : "Pendente"}</Selo>
