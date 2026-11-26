@@ -1,0 +1,101 @@
+# Guia para IAs de código: painel de gestão (CRM) para quem vende sites
+
+Este arquivo existe em duas cópias com o mesmo conteúdo: `AGENTS.md` (Codex, Cursor e outras) e `CLAUDE.md` (Claude Code). Se mudar um, mude o outro.
+
+Quem usa este projeto são alunos de um curso de criação e venda de sites, montando o próprio painel de gestão. Responda e escreva textos de interface em **português do Brasil**, linguagem simples. A marca padrão é neutra: **"Seu Estúdio"**. Os dados de exemplo são fictícios.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+## O que é
+
+- Painel de um dono só para o freelancer de sites: clientes, sites (com monitoramento a cada 5 min), mensalidades e cobranças, funil de vendas e configurações da marca.
+- Stack: Next.js 16 (App Router, TypeScript, Turbopack), React 19, Tailwind CSS 4 (sem `tailwind.config`: tokens em `src/app/globals.css`), Supabase (Postgres + Auth + Storage + Edge Functions + pg_cron + pg_net) via `@supabase/ssr`, deploy na Vercel (`gru1`).
+- No Next 16 o middleware se chama **proxy**: `src/proxy.ts`.
+
+## Comandos
+
+- `npm run dev`, `npm run lint`, `npm run build`. Termine toda mudança com lint e build limpos (`rm -rf .next && npm run build` se desconfiar de cache).
+- Supabase local: `npx supabase start`, `npx supabase db reset` (migrations + `supabase/seed.sql`), `npx supabase functions serve`.
+- Dados fictícios: `psql ... -f demo/seed-exemplo.sql`.
+- Prévia estática: `PREVIA_COOKIE="..." node scripts/gerar-previa.mjs` (ver topo do arquivo).
+- Variáveis em `.env.example`: só `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. O app **não** usa a chave secreta e não deve passar a usar.
+
+## Mapa
+
+| Caminho | O que faz |
+|---|---|
+| `src/app/(painel)/layout.tsx` | Casca do painel: `requireAdmin()`, gera as cobranças do mês (`rpc gerar_cobrancas`), menu lateral (computador) e barra inferior (celular) |
+| `src/app/(painel)/page.tsx` | Visão geral (indicadores, receita 12 meses, pede atenção, vencimentos, sites, funil) |
+| `src/app/(painel)/clientes/` | Lista, novo, ficha (`[id]`) com sites, mensalidade, cobranças e linha do tempo, editar |
+| `src/app/(painel)/sites/` | Lista com uptime e barras de checagens, novo, detalhe com incidentes, editar |
+| `src/app/(painel)/financeiro/` | Cobranças do mês (`?mes=AAAA-MM&status=`), agenda (`?ver=agenda`), mensalidades (`?ver=mensalidades`), nova avulsa, editar cobrança e mensalidade |
+| `src/app/(painel)/vendas/` | Quadro do funil, novo contato, detalhe com "converter em cliente" |
+| `src/app/(painel)/configuracoes/` | Marca, cor, WhatsApp, Pix, modelo da mensagem, 2FA, exportar |
+| `src/app/entrar`, `src/app/criar-conta` | Login (com 2FA e "manter conectado") e criação da conta do dono (só enquanto `cadastro_aberto()`) |
+| `src/app/api/exportar/route.ts` | Exportação JSON (tudo) e CSV (por tabela). Confere `is_admin` |
+| `src/lib/actions/*.ts` | Server actions (`"use server"`). Toda escrita começa com `assertAdmin()`, valida com `util.ts` e termina em `revalidar()` |
+| `src/lib/supabase/` | `server.ts` (com cookies), `client.ts` (navegador), `proxy.ts` (sessão + proteção de todas as rotas), `admin-guard.ts` (`requireAdmin`/`assertAdmin`), `remember.ts` (sessão de 90 dias), `env.ts` |
+| `src/lib/format.ts` | Dinheiro (centavos), datas em pt-BR, fuso de Brasília (`hojeISO`) |
+| `src/lib/whatsapp.ts` | `linkWhatsApp`, `preencherModelo`, `mensagemCobranca` |
+| `src/lib/tema.ts` | Cor padrão, cor do texto sobre a cor principal, paleta sugerida |
+| `src/lib/monitor.ts` | Checagem do botão "Testar agora" (mesma regra da Edge Function) |
+| `src/lib/marca.ts` | `lerMarca()` (pública) e `lerSettings()` (admin) |
+| `src/lib/types.ts` | Tipos, etapas do funil, formas de pagamento, `situacao()` (atrasado = pendente vencido) |
+| `src/components/ui.tsx` | Peças sem estado: `Cabecalho`, `Cartao`, `Numero`, `Selo`, `Vazio`, `Avatar`, `StatusSite`, `Aviso`, `Abas`, `Campo`, `LinkBotao` |
+| `src/components/Formulario.tsx` | `Formulario` (useActionState), `BotaoEnviar`, `BotaoConfirmar` (exclusão em dois passos), `CampoDinheiro` |
+| `src/components/Icone.tsx` / `Icone3D.tsx` | Ícones de traço (SVG) e ícones 3D (`public/icones-3d/<nome>.webp`, mapa único `ICONES_3D`) |
+| `src/components/graficos/` | `GraficoReceita` (barras 12 meses) e `BarrasChecagens` (últimas checagens) |
+| `supabase/migrations/0001..0005` | Base e acesso, clientes e vendas, sites e financeiro, monitoramento e cron, storage. Rodar em ordem |
+| `supabase/functions/monitorar/index.ts` | Edge Function (Deno) que testa os sites e avisa no Telegram |
+| `demo/seed-exemplo.sql` | Dados fictícios com datas relativas a hoje. `demo/prints/` é local e ignorado |
+| `previa/` | Prévia estática gerada por `scripts/gerar-previa.mjs`. Não é usada pelo app |
+
+## Banco (resumo)
+
+`profiles` (só `admin`), `settings` (linha única `id = 1`), `clients`, `client_notes`, `leads`, `sites` (campos `last_*` preenchidos por gatilho), `contracts` (mensalidades), `charges` (cobranças; status `pendente|pago|cancelada`; atrasado é calculado), `site_checks`, `site_incidents`, `site_checks_daily`.
+
+Funções: `is_admin()`, `cadastro_aberto()`, `marca_publica()`, `hoje()`, `gerar_cobrancas(mes)`, `receita_mensal(meses)`, `converter_lead(id)`, `sites_uptime()`, `checagens_recentes(limite)`, `disparar_monitoramento()`, `limpar_checagens()`, `monitor_segredo_confere(segredo)`.
+
+Cron (`cron.job`): `monitorar-sites` (*/5), `gerar-cobrancas` (diário), `limpar-checagens` (diário). Segredos do monitoramento no Vault: `monitor_url`, `monitor_secret`. Telegram: segredos da função `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+
+## Convenções
+
+- Textos de interface em pt-BR, tom direto, **sem emoji** (use `Icone` ou `Icone3D`).
+- Tailwind com os tokens do tema: `bg-bg`, `bg-surface`, `bg-surface-2`, `text-ink`, `text-ink-2`, `text-ink-3`, `border-line`, `bg-primary`, `text-on-primary`, `text-primary-text`, `bg-primary-soft`, `text-good|bad|warn` e `bg-good-bg|bad-bg|warn-bg`. Classes próprias em `globals.css` (`@layer components`): `btn btn-primary|secondary|ghost|danger|whatsapp`, `btn-sm`, `btn-icon`, `input`, `label`, `hint`, `card`, `num`, `skeleton`, `aparece`. Siga o visual existente antes de inventar estilo novo.
+- Cores sempre por token. Nunca hex solto em componente (exceção: a paleta sugerida em `tema.ts`). A cor da marca é `--brand`; o resto deriva dela.
+- Componentes de servidor por padrão; `"use client"` só com estado ou evento.
+- Mobile primeiro: alvos de toque de 44px, nada de rolagem horizontal da página, conteúdo acima da barra inferior (`pb-28` no `main`).
+- **Dinheiro sempre em centavos** (inteiro). Ler com `parseCentavos`, mostrar com `brl`/`brlRedondo`. Nunca `float` para dinheiro.
+- Datas sem hora são texto `AAAA-MM-DD` (use as funções de `format.ts`, que não sofrem com fuso).
+- Estados vazios ensinam o que fazer (componente `Vazio`). Exclusão sempre com `BotaoConfirmar`.
+
+## Cuidados (não quebre isto)
+
+1. **RLS é a segurança real.** Não desative RLS, não crie política `using (true)`, não use a chave secreta no front. Tabela nova = `enable row level security` + política `for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()))`. Mudança de banco = **migration nova numerada** (`0006_...sql`); nunca edite as que já rodaram em produção.
+2. **Um dono só.** O gatilho `handle_new_user` recusa contas depois da primeira. Não remova; não crie tela de cadastro que pule `cadastro_aberto()`.
+3. **2FA:** `is_admin()` exige `aal2` quando há fator verificado. Não contorne.
+4. **Server actions** começam com `assertAdmin()`, validam tudo no servidor (`lib/actions/util.ts`) e chamam `revalidar()`. Imagens só do bucket `marca` (`imagem()` confere a URL).
+5. **Cobranças não duplicam:** a restrição `charges_contrato_mes_unico (contract_id, competencia)` + `on conflict do nothing` em `gerar_cobrancas`. Não troque por "apagar e recriar". Mensalidade do mês é **cancelada**, nunca apagada (senão o gerador cria de novo).
+6. **Monitoramento:** o status do site vem do gatilho de `site_checks`. Para registrar uma checagem, insira em `site_checks`; não atualize `sites.last_*` à mão. A Edge Function é publicada com `verify_jwt = false` e confere `x-monitor-secret` contra o Vault; não remova essa conferência.
+7. **Funções `security definer`** têm `set search_path = ''` e `revoke` de `anon`/`authenticated` quando não são para o navegador. Mantenha o padrão.
+8. **CSP** em `next.config.ts`: domínio novo de script, imagem ou fonte precisa ser liberado lá.
+9. **Sem dados reais** no repositório: exemplos usam nomes fictícios, telefones `55119000000xx`, e-mails `.exemplo` e sites `example.com/org/net`, `iana.org` ou `.invalid`.
+10. Não comite `.env.local` nem chaves.
+
+## Pedidos de exemplo (para copiar e adaptar)
+
+- "Adicione o campo **Instagram** no cadastro de clientes: migration nova com a coluna, campo no formulário, validação na action e exibição na ficha."
+- "Crie um filtro por **plataforma de hospedagem** na tela Sites, por link (`?plataforma=`), seguindo o componente `Abas`."
+- "Mude a **mensagem padrão de cobrança** para um tom mais formal e mostre o nome do site nela (`{site}`), atualizando `CAMPOS_MODELO` e `preencherModelo`."
+- "Adicione a etapa **Reunião marcada** no funil entre conversa e proposta: migration alterando o `check` de `leads.stage`, `ETAPAS` em `types.ts` e o quadro."
+- "Mostre no topo da Visão geral a **meta de faturamento do mês** configurável em Configurações (coluna nova em `settings`)."
+- "Troque o tempo de checagem dos sites de 5 para **10 minutos**" (migration nova com `cron.schedule('monitorar-sites', '*/10 * * * *', ...)`).
+- "Avise no Telegram também quando uma **cobrança atrasar**" (rotina nova no cron chamando uma Edge Function; token só como segredo da função).

@@ -1,0 +1,36 @@
+/* Só da prévia estática: faixa de aviso e mensagem ao clicar em algo que salvaria dados. */
+.previa-faixa {
+  position: relative;
+  z-index: 40;
+  padding: 8px 16px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+  text-align: center;
+}
+.previa-faixa a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.previa-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 88px;
+  z-index: 60;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  box-shadow: var(--shadow-pop);
+  animation: aparece 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 1024px) {
+  .previa-toast {
+    bottom: 24px;
+  }
+}
