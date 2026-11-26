@@ -23,7 +23,7 @@ export function FaixaDemo() {
   return (
     <div className="relative z-40 flex items-center gap-3 border-b border-line bg-primary-soft px-4 py-2 text-[13px] text-ink-2 sm:justify-center">
       <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-      <p className="min-w-0 flex-1 sm:flex-none">
+      <p className="min-w-0 flex-1 sm:flex-initial">
         Demonstração aberta: os dados voltam ao exemplo a cada hora{minutos != null ? ` (a próxima em ${minutos} min)` : ""}.{" "}
         <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary-text underline underline-offset-2">
           Baixar o projeto

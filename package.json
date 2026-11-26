@@ -7,7 +7,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "verificar": "node scripts/verificar.mjs",
+    "llms": "node scripts/gerar-llms.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.110",

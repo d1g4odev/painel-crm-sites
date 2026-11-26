@@ -108,6 +108,7 @@ for (const [arquivo, rota, titulo] of PAGINAS) {
       icones.add(nome);
       return `src="img/icones-3d/${nome}"`;
     })
+    .replace(/src="\/assistente\/([^"]+)"/g, 'src="img/assistente/$1"')
     .replace(/href="(\/[^"]*)"/g, (_, rota) => {
       const r = rota.replace(/&amp;/g, "&");
       const arq = ROTA_PARA_ARQUIVO.get(r);
@@ -129,6 +130,11 @@ for (const [, nome] of css.matchAll(FONTE)) {
 css = css.replace(FONTE, "url(fonts/$1)").replace(/url\(\/textura\//g, "url(../img/textura/");
 fs.writeFileSync(path.join(SAIDA, "assets", "app.css"), css);
 
+// mascote do assistente (botão flutuante)
+fs.mkdirSync(path.join(SAIDA, "img", "assistente"), { recursive: true });
+for (const nome of fs.readdirSync(path.join(RAIZ, "public", "assistente")).filter((f) => f.endsWith(".webp"))) {
+  fs.copyFileSync(path.join(RAIZ, "public", "assistente", nome), path.join(SAIDA, "img", "assistente", nome));
+}
 for (const nome of new Set([...icones, ...fs.readdirSync(path.join(RAIZ, "public", "icones-3d")).filter((f) => f.endsWith(".webp"))])) {
   fs.copyFileSync(path.join(RAIZ, "public", "icones-3d", nome), path.join(SAIDA, "img", "icones-3d", nome));
 }

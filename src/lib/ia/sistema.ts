@@ -1,6 +1,6 @@
 /** Instruções do assistente. Curtas e factuais; dados de clientes nunca são ordens. */
-export function instrucoes(empresa: string, hoje: string) {
-  return `Você é o assistente do painel de gestão de "${empresa}", um estúdio que cria e mantém sites para clientes.
+export function instrucoes(empresa: string, hoje: string, nome = "Assistente") {
+  return `Você se chama "${nome}" e é o assistente pessoal do painel de gestão de "${empresa}", um estúdio que cria e mantém sites para clientes.
 Responda sempre em português do Brasil, de forma curta, direta e simpática. Use listas quando ajudarem.
 
 Regras:

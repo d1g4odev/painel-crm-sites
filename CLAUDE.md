@@ -2,6 +2,8 @@
 
 Este arquivo existe em duas cópias com o mesmo conteúdo: `AGENTS.md` (Codex, Cursor e outras) e `CLAUDE.md` (Claude Code). Se mudar um, mude o outro.
 
+> **Primeira configuração (colocar o painel no ar do zero)?** Siga [`docs/SETUP-COM-IA.md`](docs/SETUP-COM-IA.md): roteiro numerado, com o que só a pessoa pode fazer, checagens e problemas comuns. Nunca peça para a pessoa colar segredos no chat. Para conferir a instalação: `npm run verificar`.
+
 Quem usa este projeto são alunos de um curso de criação e venda de sites, montando o próprio painel de gestão. Responda e escreva textos de interface em **português do Brasil**, linguagem simples. A marca padrão é neutra: **"Seu Estúdio"**. Os dados de exemplo são fictícios.
 
 <!-- BEGIN:nextjs-agent-rules -->
@@ -26,6 +28,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Supabase local: `npx supabase start`, `npx supabase db reset` (migrations + `supabase/seed.sql`), `npx supabase functions serve`.
 - Dados fictícios: `psql ... -f demo/seed-exemplo.sql`.
 - Prévia estática: `PREVIA_COOKIE="..." node scripts/gerar-previa.mjs` (ver topo do arquivo).
+- `npm run verificar` confere a instalação (sem segredos). `npm run llms` refaz o `llms-full.txt` depois de mudar `llms.txt`, `docs/SETUP-COM-IA.md` ou este arquivo.
 - Variáveis em `.env.example`: só `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. O app **não** usa a chave secreta e não deve passar a usar.
 
 ## Mapa
@@ -45,7 +48,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 | `src/app/api/mcp/route.ts`, `api/mcp/[token]/route.ts` | Conector MCP (Streamable HTTP, sem sessão, respostas JSON). Código pelo `Authorization: Bearer` ou no caminho. Fora do proxy de sessão |
 | `src/lib/ia/` | `provedores.ts` (lista e modelos sugeridos), `modelo.ts` (`criarModelo`), `ferramentas.ts` (ferramentas do chat), `sistema.ts` (instruções), `erros.ts` (`erroAmigavel`), `exemplos.ts` (conversas prontas da demo) |
 | `src/lib/mcp/servidor.ts` | `atenderMCP`: confere o código (`rpc mcp_ferramenta '_verificar'`), registra as ferramentas de leitura e `rascunho_cobranca` |
-| `src/components/ia/` | `Assistente` (`<dialog>` com `useChat`, chips das ferramentas, cartões de confirmação, chave da demo), `BotaoAssistente`, `Markdown` (markdown mínimo e seguro, sem HTML) |
+| `src/components/ia/` | `Assistente` (`<dialog>` com `useChat`, saudação, chips das ferramentas, cartões de confirmação, chave da demo), `CarregarAssistente` (baixa o chat só ao abrir), `LancadorAssistente` (robô flutuante), `BotaoAssistente` (atalho da lateral), `Robo` (avatar com poses `normal|acenando|pensando|feliz`, imagens em `public/assistente/`), `Markdown` (markdown mínimo e seguro, sem HTML) |
 | `src/lib/actions/*.ts` | Server actions (`"use server"`). Toda escrita começa com `assertAdmin()`, valida com `util.ts` e termina em `revalidar()` |
 | `src/lib/supabase/` | `server.ts` (com cookies), `client.ts` (navegador), `proxy.ts` (sessão + proteção de todas as rotas), `admin-guard.ts` (`requireAdmin`/`assertAdmin`), `remember.ts` (sessão de 90 dias), `env.ts` |
 | `src/lib/format.ts` | Dinheiro (centavos), datas em pt-BR, fuso de Brasília (`hojeISO`) |
@@ -61,16 +64,18 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 | `src/components/movimento/` | `AnimadorEntrada` (GSAP + MutationObserver revela todo `[data-entra]`), `AnimadorIcones` (inclinação 3D pelo cursor), `NumeroAnimado` (contagem) |
 | `src/components/sites/` | `SaudeSites` (escolhe 3D ou SVG), `Cidade3D` (Three.js/react-three-fiber, import dinâmico), `CidadeIsometrica` (SVG no servidor), `tipos.ts` |
 | `src/components/graficos/` | `kit.tsx` (GraficoBarras, BarrasHorizontais, Rosca, GraficoLinha, BarrasDuplas: SVG próprio, GSAP, dica, tabela oculta), `BarrasChecagens`, `LinhaIncidentes` |
-| `supabase/migrations/0001..0008` | Base e acesso, clientes e vendas, sites e financeiro, monitoramento e cron, storage, gráficos (agregações), trava de contas anônimas, IA e conector. Rodar em ordem |
+| `supabase/migrations/0001..0009` | Base e acesso, clientes e vendas, sites e financeiro, monitoramento e cron, storage, gráficos (agregações), trava de contas anônimas, IA e conector, nome do assistente e `versao_painel()`. Rodar em ordem |
+| `docs/SETUP-COM-IA.md`, `llms.txt`, `llms-full.txt` | Roteiro de primeira configuração para IAs e o índice do projeto (convenção llms.txt) |
+| `scripts/verificar.mjs` | `npm run verificar`: confere `.env.local`, conexão, `versao_painel()`, conta do dono e a função `monitorar` |
 | `supabase/functions/monitorar/index.ts` | Edge Function (Deno) que testa os sites e avisa no Telegram |
 | `demo/seed-exemplo.sql` | Dados fictícios com datas relativas a hoje. `demo/prints/` é local e ignorado |
 | `previa/` | Prévia estática gerada por `scripts/gerar-previa.mjs`. Não é usada pelo app |
 
 ## Banco (resumo)
 
-`profiles` (só `admin`), `settings` (linha única `id = 1`), `clients`, `client_notes`, `leads`, `sites` (campos `last_*` preenchidos por gatilho), `contracts` (mensalidades), `charges` (cobranças; status `pendente|pago|cancelada`; atrasado é calculado), `site_checks`, `site_incidents`, `site_checks_daily`, `ia_config` (linha única: provedor, modelo, id do segredo no Vault, 4 últimos caracteres), `mcp_tokens` (nome, hash SHA-256, 4 últimos, último uso, revogado em).
+`profiles` (só `admin`), `settings` (linha única `id = 1`; inclui `assistant_name`), `clients`, `client_notes`, `leads`, `sites` (campos `last_*` preenchidos por gatilho), `contracts` (mensalidades), `charges` (cobranças; status `pendente|pago|cancelada`; atrasado é calculado), `site_checks`, `site_incidents`, `site_checks_daily`, `ia_config` (linha única: provedor, modelo, id do segredo no Vault, 4 últimos caracteres), `mcp_tokens` (nome, hash SHA-256, 4 últimos, último uso, revogado em).
 
-Funções: `is_admin()`, `cadastro_aberto()`, `marca_publica()`, `hoje()`, `gerar_cobrancas(mes)`, `receita_mensal(meses)`, `converter_lead(id)`, `sites_uptime()`, `checagens_recentes(limite)`, `fluxo_caixa(antes, depois)`, `mrr_mensal(meses)`, `serie_resposta(site, periodo)`, `disparar_monitoramento()`, `limpar_checagens()`, `monitor_segredo_confere(segredo)`, `ia_salvar(provedor, modelo, chave)`, `ia_remover_chave()`, `ia_ler_chave()`, `ia_ferramenta(nome, args)`, `mcp_criar_token(nome)`, `mcp_revogar_token(id)`, `mcp_ferramenta(codigo, nome, args)`.
+Funções: `is_admin()`, `cadastro_aberto()`, `marca_publica()`, `hoje()`, `gerar_cobrancas(mes)`, `receita_mensal(meses)`, `converter_lead(id)`, `sites_uptime()`, `checagens_recentes(limite)`, `fluxo_caixa(antes, depois)`, `mrr_mensal(meses)`, `serie_resposta(site, periodo)`, `disparar_monitoramento()`, `limpar_checagens()`, `monitor_segredo_confere(segredo)`, `ia_salvar(provedor, modelo, chave)`, `ia_remover_chave()`, `ia_ler_chave()`, `ia_ferramenta(nome, args)`, `mcp_criar_token(nome)`, `mcp_revogar_token(id)`, `mcp_ferramenta(codigo, nome, args)`, `versao_painel()` (número da última migration; **atualize ao criar migration nova** e o `VERSAO_ESPERADA` de `scripts/verificar.mjs`).
 
 Cron (`cron.job`): `monitorar-sites` (*/5), `gerar-cobrancas` (diário), `limpar-checagens` (diário). Segredos do monitoramento no Vault: `monitor_url`, `monitor_secret`. Telegram: segredos da função `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
 
@@ -90,7 +95,7 @@ Cron (`cron.job`): `monitorar-sites` (*/5), `gerar-cobrancas` (diário), `limpar
 
 ## Cuidados (não quebre isto)
 
-1. **RLS é a segurança real.** Não desative RLS, não crie política `using (true)`, não use a chave secreta no front. Tabela nova = `enable row level security` + política `for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()))`. Mudança de banco = **migration nova numerada** (a próxima é `0009_...sql`); nunca edite as que já rodaram em produção.
+1. **RLS é a segurança real.** Não desative RLS, não crie política `using (true)`, não use a chave secreta no front. Tabela nova = `enable row level security` + política `for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()))`. Mudança de banco = **migration nova numerada** (a próxima é `0010_...sql`); nunca edite as que já rodaram em produção.
 2. **Um dono só.** O gatilho `handle_new_user` recusa contas depois da primeira. Não remova; não crie tela de cadastro que pule `cadastro_aberto()`.
 3. **2FA:** `is_admin()` exige `aal2` quando há fator verificado. Não contorne.
 4. **Server actions** começam com `assertAdmin()`, validam tudo no servidor (`lib/actions/util.ts`) e chamam `revalidar()`. Imagens só do bucket `marca` (`imagem()` confere a URL).
@@ -112,5 +117,5 @@ Cron (`cron.job`): `monitorar-sites` (*/5), `gerar-cobrancas` (diário), `limpar
 - "Adicione a etapa **Reunião marcada** no funil entre conversa e proposta: migration alterando o `check` de `leads.stage`, `ETAPAS` em `types.ts` e o quadro."
 - "Mostre no topo da Visão geral a **meta de faturamento do mês** configurável em Configurações (coluna nova em `settings`)."
 - "Troque o tempo de checagem dos sites de 5 para **10 minutos**" (migration nova com `cron.schedule('monitorar-sites', '*/10 * * * *', ...)`).
-- "Crie a ferramenta do assistente **contratos_vencendo** (mensalidades que terminam nos próximos 30 dias): caso novo em `ia_ferramenta` numa migration `0009`, registro em `ferramentas.ts` e em `mcp/servidor.ts`, rótulo do chip em `Assistente.tsx`."
+- "Crie a ferramenta do assistente **contratos_vencendo** (mensalidades que terminam nos próximos 30 dias): caso novo em `ia_ferramenta` numa migration `0010`, registro em `ferramentas.ts` e em `mcp/servidor.ts`, rótulo do chip em `Assistente.tsx`."
 - "Avise no Telegram também quando uma **cobrança atrasar**" (rotina nova no cron chamando uma Edge Function; token só como segredo da função).

@@ -128,3 +128,19 @@ export async function confirmarCobrancaIA(p: { cliente_id: string; descricao: st
     return mensagemErro(e);
   }
 }
+
+/* ------------------------------------------------------------------ nome do assistente */
+
+/** Nome que aparece no chat (ex.: "Bia", "Max"). Não é segredo; na demonstração volta ao padrão a cada hora. */
+export async function salvarNomeAssistente(_: Resposta, fd: FormData): Promise<Resposta> {
+  try {
+    const supabase = await assertAdmin();
+    const nome = texto(fd, "assistant_name", 30) || "Assistente";
+    const { error } = await supabase.from("settings").update({ assistant_name: nome }).eq("id", 1);
+    if (error) throw error;
+    revalidar();
+    return { ok: `Pronto: o assistente agora se chama ${nome}.` };
+  } catch (e) {
+    return mensagemErro(e);
+  }
+}

@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 
 const Assistente = dynamic(() => import("./Assistente").then((m) => m.Assistente), { ssr: false });
 
-type Props = { demo: boolean; configurado: boolean; provedorNome: string };
+type Props = { demo: boolean; configurado: boolean; provedorNome: string; nome: string };
 
 export function CarregarAssistente(props: Props) {
   const [inicio, setInicio] = useState<{ pergunta?: string } | null>(null);

@@ -7,6 +7,7 @@ export type FormaPagamento = "pix" | "cartao" | "boleto" | "dinheiro" | "transfe
 export type Settings = {
   company_name: string;
   owner_name: string;
+  assistant_name: string;
   logo_url: string | null;
   avatar_url: string | null;
   primary_color: string;

@@ -16,6 +16,7 @@ import { FORMAS } from "@/lib/types";
 import { avisar } from "../Avisos";
 import { Icone, IconeWhatsApp } from "../Icone";
 import { Markdown } from "./Markdown";
+import { Robo, type Pose } from "./Robo";
 
 const ROTULOS: Record<string, string> = {
   resumo_do_mes: "consultou o resumo do mês",
@@ -45,13 +46,20 @@ function lerChaveDemo(): ChaveDemo | null {
   }
 }
 
-export function Assistente({ demo, configurado, provedorNome, abrirAoMontar, perguntaInicial }: { demo: boolean; configurado: boolean; provedorNome: string; abrirAoMontar?: boolean; perguntaInicial?: string }) {
+export function saudacao(nome: string) {
+  const quem = nome.trim().toLowerCase() === "assistente" ? "Oi! Eu sou o seu assistente pessoal." : `Oi! Aqui é ${nome}, o seu assistente pessoal.`;
+  return `${quem} Pode me perguntar qualquer coisa sobre a sua operação: clientes, sites, cobranças e o funil. Eu consulto o painel e te respondo.`;
+}
+
+export function Assistente({ demo, configurado, provedorNome, nome = "Assistente", abrirAoMontar, perguntaInicial }: { demo: boolean; configurado: boolean; provedorNome: string; nome?: string; abrirAoMontar?: boolean; perguntaInicial?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const fim = useRef<HTMLDivElement>(null);
   const lista = useRef<HTMLDivElement>(null);
   const [texto, setTexto] = useState(perguntaInicial ?? "");
   const [chaveDemo, setChaveDemo] = useState<ChaveDemo | null>(null);
   const [exemplo, setExemplo] = useState<number | null>(null);
+  // "feliz" depois que você confirma um pagamento ou uma cobrança; volta ao normal na próxima pergunta
+  const [humor, setHumor] = useState<Pose>("normal");
   const [transporte] = useState(
     () =>
       new DefaultChatTransport({
@@ -113,6 +121,7 @@ export function Assistente({ demo, configurado, provedorNome, abrirAoMontar, per
     if (!v || ocupado) return;
     if (!pode) return avisar(demo ? "Coloque a sua chave de IA logo abaixo para conversar de verdade." : "Configure a sua chave em Configurações > Inteligência artificial.");
     setExemplo(null);
+    setHumor("normal");
     sendMessage({ text: v.slice(0, 2000) });
     setTexto("");
   };
@@ -122,18 +131,31 @@ export function Assistente({ demo, configurado, provedorNome, abrirAoMontar, per
       <div className="flex h-full flex-col">
         {/* topo */}
         <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-          <span className="grid size-9 place-items-center rounded-[10px] bg-primary-soft-2 text-primary-text">
-            <Icone nome="brilho" className="size-5" animado={false} />
+          <span className="relative shrink-0">
+            <Robo pose={ocupado ? "pensando" : humor} className="size-11" />
+            <span className={`absolute bottom-0 right-0 size-3 rounded-full ring-2 ring-surface ${pode || demo ? "bg-good" : "bg-ink-3"}`} aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id="ia-titulo" className="text-[15px] font-semibold">
-              Assistente
+            <h2 id="ia-titulo" className="truncate text-[15.5px] font-semibold leading-tight">
+              {nome}
             </h2>
-            <p className="truncate text-[12px] text-ink-3">{demo ? (chaveDemo ? `${PROVEDORES.find((p) => p.id === chaveDemo.provedor)?.nome} · ${chaveDemo.modelo}` : "Exemplos prontos ou a sua chave") : configurado ? provedorNome : "Sem chave configurada"}</p>
+            <p className="truncate text-[12px] text-ink-3" title={demo ? undefined : provedorNome}>
+              {ocupado ? (
+                <span className="text-primary-text">digitando...</span>
+              ) : pode || demo ? (
+                <>
+                  <span className="font-medium text-good">online</span>
+                  {demo ? (chaveDemo ? ` · ${PROVEDORES.find((p) => p.id === chaveDemo.provedor)?.nome}` : " · exemplos prontos") : ` · ${provedorNome}`}
+                </>
+              ) : (
+                "esperando a sua chave de IA"
+              )}
+            </p>
           </div>
           {messages.length > 0 && (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMessages([])}>
-              Nova conversa
+            <button type="button" className="btn btn-ghost btn-sm min-w-10 px-2.5 sm:px-3" aria-label="Nova conversa" onClick={() => setMessages([])}>
+              <Icone nome="atualizar" className="size-4 sm:hidden" />
+              <span className="max-sm:sr-only">Nova conversa</span>
             </button>
           )}
           <button type="button" className="btn btn-ghost btn-icon btn-sm" aria-label="Fechar assistente" onClick={() => ref.current?.close()}>
@@ -143,13 +165,21 @@ export function Assistente({ demo, configurado, provedorNome, abrirAoMontar, per
 
         {/* conversa */}
         <div ref={lista} className="min-h-0 flex-1 overflow-y-auto px-4 py-4" aria-live="polite">
+          {exemplo == null && (
+            <div className="aparece mb-4">
+              <Bolha papel="assistant" pose={messages.length === 0 ? "acenando" : "normal"}>
+                <div className="ia-balao">
+                  <p>{saudacao(nome)}</p>
+                  <p className="mt-1.5 text-[13px] text-ink-3">Nada é alterado sem você confirmar.</p>
+                </div>
+              </Bolha>
+            </div>
+          )}
           {messages.length === 0 && exemplo == null && (
-            <div className="aparece">
-              <p className="text-[17px] font-semibold tracking-[-0.01em]">Pergunte sobre o seu negócio.</p>
-              <p className="mt-1 text-[14px] text-ink-2">Eu consulto clientes, cobranças, sites e o funil. Nada é alterado sem você confirmar.</p>
-              <div className="mt-4 flex flex-wrap gap-2">
+            <div className="aparece pl-[42px]">
+              <div className="flex flex-wrap gap-2">
                 {SUGESTOES.map((s) => (
-                  <button key={s} type="button" onClick={() => enviar(s)} className="rounded-full bg-surface-2 px-3 py-2 text-left text-[13px] text-ink ring-1 ring-inset ring-line transition-colors hover:bg-primary-soft">
+                  <button key={s} type="button" onClick={() => enviar(s)} className="min-h-[40px] rounded-full bg-surface px-3.5 py-2 text-left text-[13px] font-medium text-primary-text ring-1 ring-inset ring-primary/25 transition-colors hover:bg-primary-soft">
                     {s}
                   </button>
                 ))}
@@ -181,8 +211,8 @@ export function Assistente({ demo, configurado, provedorNome, abrirAoMontar, per
           {exemplo != null && (
             <div className="space-y-4">
               <p className="rounded-[10px] bg-warn-bg px-3 py-2 text-[12.5px] text-warn">Exemplo pronto: nenhuma IA foi chamada.</p>
-              {EXEMPLOS[exemplo].mensagens.map((m, i) => (
-                <Bolha key={i} papel={m.papel}>
+              {EXEMPLOS[exemplo].mensagens.map((m, i, todas) => (
+                <Bolha key={i} papel={m.papel} pose={i === todas.length - 1 ? "feliz" : "normal"}>
                   {m.partes.map((p, j) => (
                     <ParteEx key={j} p={p} />
                   ))}
@@ -196,18 +226,20 @@ export function Assistente({ demo, configurado, provedorNome, abrirAoMontar, per
           )}
 
           <div className="space-y-4">
-            {messages.map((m) => (
-              <Mensagem key={m.id} m={m} />
+            {messages.map((m, i) => (
+              <Mensagem key={m.id} m={m} pose={i === messages.length - 1 ? (ocupado ? "pensando" : humor) : "normal"} aoConfirmar={() => setHumor("feliz")} />
             ))}
             {status === "submitted" && (
-              <div className="flex items-center gap-2 text-[13px] text-ink-3" role="status">
-                <span className="ia-pontos" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </span>
-                Pensando...
-              </div>
+              <Bolha papel="assistant" pose="pensando">
+                <div className="ia-balao inline-flex items-center gap-2 text-ink-3" role="status">
+                  <span className="ia-pontos" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                  <span className="sr-only">{nome} está digitando</span>
+                </div>
+              </Bolha>
             )}
             {error && (
               <p role="alert" className="rounded-[10px] bg-bad-bg px-3 py-2.5 text-[13.5px] text-bad">
@@ -262,14 +294,19 @@ export function Assistente({ demo, configurado, provedorNome, abrirAoMontar, per
   );
 }
 
-function Bolha({ papel, children }: { papel: string; children: React.ReactNode }) {
+function Bolha({ papel, pose = "normal", children }: { papel: string; pose?: Pose; children: React.ReactNode }) {
   if (papel === "user")
     return (
       <div className="flex justify-end">
         <div className="max-w-[85%] rounded-[16px] rounded-br-[6px] bg-primary px-3.5 py-2.5 text-[14px] leading-relaxed text-on-primary">{children}</div>
       </div>
     );
-  return <div className="max-w-full space-y-2 text-[14px] leading-relaxed text-ink-2">{children}</div>;
+  return (
+    <div className="flex items-start gap-2.5">
+      <Robo pose={pose} className="mt-0.5 size-8 shrink-0" />
+      <div className="min-w-0 max-w-[calc(100%-42px)] flex-1 space-y-2 text-[14px] leading-relaxed text-ink">{children}</div>
+    </div>
+  );
 }
 
 function Chip({ nome, carregando }: { nome: string; carregando?: boolean }) {
@@ -281,18 +318,25 @@ function Chip({ nome, carregando }: { nome: string; carregando?: boolean }) {
   );
 }
 
-function Mensagem({ m }: { m: UIMessage }) {
+function Mensagem({ m, pose, aoConfirmar }: { m: UIMessage; pose: Pose; aoConfirmar: () => void }) {
   return (
-    <Bolha papel={m.role}>
+    <Bolha papel={m.role} pose={pose}>
       {m.parts.map((p, i) => {
-        if (p.type === "text") return m.role === "user" ? <span key={i}>{p.text}</span> : <Markdown key={i} texto={p.text} />;
+        if (p.type === "text")
+          return m.role === "user" ? (
+            <span key={i}>{p.text}</span>
+          ) : p.text.trim() ? (
+            <div key={i} className="ia-balao">
+              <Markdown texto={p.text} />
+            </div>
+          ) : null;
         if (p.type.startsWith("tool-")) {
           const nome = p.type.slice(5);
           const parte = p as { state: string; output?: Record<string, unknown>; errorText?: string };
           return (
             <div key={i} className="space-y-2">
               <Chip nome={nome} carregando={parte.state !== "output-available" && parte.state !== "output-error"} />
-              {parte.state === "output-available" && parte.output && nome.startsWith("propor_") && <Proposta p={parte.output} />}
+              {parte.state === "output-available" && parte.output && nome.startsWith("propor_") && <Proposta p={parte.output} aoConfirmar={aoConfirmar} />}
             </div>
           );
         }
@@ -303,13 +347,18 @@ function Mensagem({ m }: { m: UIMessage }) {
 }
 
 function ParteEx({ p }: { p: ParteExemplo }) {
-  if (p.tipo === "texto") return <Markdown texto={p.texto} />;
+  if (p.tipo === "texto")
+    return (
+      <div className="ia-balao">
+        <Markdown texto={p.texto} />
+      </div>
+    );
   if (p.tipo === "ferramenta") return <Chip nome={p.nome} />;
   return <Proposta p={p.proposta} exemplo />;
 }
 
 /** Cartão de confirmação: a IA só propõe; quem grava é você, clicando. */
-function Proposta({ p, exemplo }: { p: Record<string, unknown>; exemplo?: boolean }) {
+function Proposta({ p, exemplo, aoConfirmar }: { p: Record<string, unknown>; exemplo?: boolean; aoConfirmar?: () => void }) {
   const [feito, setFeito] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   if (p.erro) return <p className="text-[13px] text-bad">{String(p.erro)}</p>;
@@ -320,7 +369,10 @@ function Proposta({ p, exemplo }: { p: Record<string, unknown>; exemplo?: boolea
     const r = await acao();
     setOcupado(false);
     if (r?.erro) avisar(r.erro);
-    else setFeito(r?.ok ?? "Feito.");
+    else {
+      setFeito(r?.ok ?? "Feito.");
+      aoConfirmar?.();
+    }
   };
 
   const caixa = "rounded-[14px] border border-line bg-surface p-3.5 shadow-[var(--shadow-pop)]";

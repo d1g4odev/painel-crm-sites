@@ -7,6 +7,7 @@ import { NavInferior, NavLateral } from "@/components/shell/Navegacao";
 import { Avatar } from "@/components/ui";
 import { FaixaDemo } from "@/components/demo/FaixaDemo";
 import { CarregarAssistente } from "@/components/ia/CarregarAssistente";
+import { LancadorAssistente } from "@/components/ia/LancadorAssistente";
 import { BotaoAssistente } from "@/components/ia/BotaoAssistente";
 import { PROVEDORES } from "@/lib/ia/provedores";
 import { sair } from "@/lib/actions/configuracoes";
@@ -50,7 +51,7 @@ export default async function PainelLayout({ children }: { children: React.React
         <div className="px-1.5">
           <Marca nome={s.company_name} logo={s.logo_url} />
         </div>
-        <BotaoAssistente variante="lateral" />
+        <BotaoAssistente nome={s.assistant_name} />
         <NavLateral alertas={alertas} />
         <div className="mt-auto space-y-3">
           <BotaoTema atual={tema} />
@@ -76,12 +77,9 @@ export default async function PainelLayout({ children }: { children: React.React
         <div className="min-w-0 py-1.5">
           <Marca nome={s.company_name} logo={s.logo_url} />
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-        <BotaoAssistente variante="topo" />
         <Link href="/configuracoes" className="grid size-11 shrink-0 place-items-center rounded-full" aria-label="Configurações">
           <Avatar nome={nomeUsuario} foto={s.avatar_url} tamanho={34} />
         </Link>
-        </div>
       </header>
 
       <main id="conteudo" className="mx-auto w-full max-w-[1240px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
@@ -90,7 +88,8 @@ export default async function PainelLayout({ children }: { children: React.React
 
       <NavInferior alertas={alertas} />
     </div>
-    <CarregarAssistente demo={MODO_DEMO} configurado={iaConfigurada} provedorNome={iaNome} />
+    <LancadorAssistente nome={s.assistant_name} demo={MODO_DEMO} />
+    <CarregarAssistente nome={s.assistant_name} demo={MODO_DEMO} configurado={iaConfigurada} provedorNome={iaNome} />
     </>
   );
 }

@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
   const hoje = hojeISO();
   const resultado = streamText({
     model: criarModelo(provedor, chave, modelo),
-    instructions: instrucoes(s.company_name, `${dataCurta(hoje)} (${hoje})`),
+    instructions: instrucoes(s.company_name, `${dataCurta(hoje)} (${hoje})`, s.assistant_name),
     messages: await convertToModelMessages(mensagens),
     tools: criarFerramentas(supabase, s),
     stopWhen: isStepCount(6),

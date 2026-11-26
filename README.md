@@ -25,6 +25,36 @@
 
 Você entrega o site, o cliente paga todo mês e você precisa saber **quem pagou, quem atrasou, qual site caiu e quem está esperando proposta**. Este painel junta tudo isso num lugar só, bonito no computador e no celular. Você coloca o nome, o logo e a cor do seu estúdio, e o tema inteiro se ajusta.
 
+## O que é
+
+Um painel de gestão (CRM) de graça e de código aberto para quem cria e mantém sites para clientes. Você instala uma vez, coloca a sua marca e passa a ter num lugar só:
+
+- **Clientes** com ficha completa: contato, sites, mensalidade, cobranças e anotações.
+- **Sites monitorados** a cada 5 minutos, com histórico de quedas, tempo de resposta e aviso no Telegram quando algum cai.
+- **Financeiro**: mensalidades que geram a cobrança do mês sozinhas, atrasos destacados e a mensagem de cobrança pronta para mandar no WhatsApp com a sua chave Pix.
+- **Funil de vendas** em quadro, do primeiro contato ao cliente fechado.
+- **Assistente de IA** (um robô que você batiza): pergunte "quem está me devendo?" e ele responde com os números do painel, prepara a cobrança e só grava o que você confirmar. Usa a chave da sua conta de IA.
+- **Conector para Claude, ChatGPT e Cursor**: consulte o painel direto do app de IA que você já usa.
+- **A sua marca** (nome, logo, cor), tema claro e escuro, no computador e no celular, com verificação em duas etapas.
+
+Veja funcionando, sem login: **https://painel-open-source.vercel.app**. Feito por [@devjuninho](https://x.com/devjuninho).
+
+## Configure com a sua IA
+
+Não precisa entender de código. Copie o texto abaixo e cole no Claude, ChatGPT, Cursor ou Claude Code:
+
+```
+Leia https://github.com/d1g4odev/painel-crm-sites (comece pelo arquivo llms.txt
+e depois siga o docs/SETUP-COM-IA.md) e me guie, passo a passo, para colocar
+este painel no ar com a minha marca. Eu sou iniciante: me diga exatamente onde
+clicar, espere eu confirmar cada passo e confira se deu certo antes de seguir.
+Nunca me peça para colar senhas ou chaves secretas aqui no chat.
+```
+
+A IA encontra no repositório um roteiro feito para ela ([`docs/SETUP-COM-IA.md`](docs/SETUP-COM-IA.md)), com o que só você pode fazer (criar contas, clicar nos painéis), as checagens de cada passo e os erros mais comuns. Se ela tiver terminal (Claude Code, Cursor), pode rodar os comandos e conferir tudo com `npm run verificar`.
+
+Prefere fazer sozinho? O passo a passo completo está logo abaixo.
+
 > **Quer só olhar antes?** Abra a pasta `previa/` e dê dois cliques em `index.html`. São cópias das telas reais, com dados fictícios. Nada é salvo.
 
 <p align="center">
@@ -77,7 +107,8 @@ Em **Configurações**: nome, logo, sua foto, cor principal (o painel muda enqua
 
 ![Assistente respondendo quem está devendo, com a mensagem de cobrança pronta](docs/telas/assistente-claro.webp)
 
-- **Pergunte em português:** "quem está me devendo?", "algum site caiu?", "me dá um resumo do mês". O assistente consulta clientes, cobranças, sites, quedas, funil e a evolução do MRR e responde com os números do seu painel. Abre pelo botão **Assistente** (ou `Ctrl/Cmd + J`): gaveta lateral no computador, tela cheia no celular.
+- **Um robô que conversa com você:** o botão flutuante no canto da tela abre o chat. Ele acena, pensa enquanto consulta e comemora quando você confirma um pagamento. Dê o nome que quiser em Configurações (Bia, Max...).
+- **Pergunte em português:** "quem está me devendo?", "algum site caiu?", "me dá um resumo do mês". O assistente consulta clientes, cobranças, sites, quedas, funil e a evolução do MRR e responde com os números do seu painel. Abre pelo robô no canto da tela, pelo menu (ou `Ctrl/Cmd + J`): gaveta lateral no computador, tela cheia no celular.
 - **Ele não mexe em nada sozinho.** Quando faz sentido agir, ele prepara: a mensagem de cobrança com o botão do WhatsApp, ou um cartão "Confirmar pagamento" / "Criar cobrança". Só grava quando **você** clica.
 - **Use a sua própria chave** (Claude, ChatGPT, Gemini, DeepSeek ou OpenRouter). Você paga direto ao provedor, só o que usar. A chave fica cifrada no banco e não volta para a tela.
 - **Conecte no app de IA que você já usa.** Em Configurações, gere um código e ligue o painel ao Claude, ao Claude Code, ao ChatGPT ou ao Cursor (protocolo MCP). Por lá, a IA só **lê**.
@@ -127,6 +158,7 @@ As migrations são arquivos SQL que criam tudo: tabelas, regras de segurança, r
    - `0006_graficos.sql`
    - `0007_sem_anonimos.sql`
    - `0008_ia.sql`
+   - `0009_assistente_nome.sql`
 4. Por fim rode `supabase/seed.sql`.
 
 > **Deu erro na 0004 falando de `pg_cron` ou `pg_net`?** Vá em **Database > Extensions**, procure `pg_cron` e ative. Faça o mesmo com `pg_net`. Depois rode a 0004 de novo. (Normalmente a própria migration já ativa as duas.)
@@ -362,7 +394,7 @@ npx supabase db query "select vault.create_secret(encode(extensions.gen_random_b
 
 Em 5 minutos o `pg_cron` faz a primeira rodada (ou rode `npx supabase db query "select public.disparar_monitoramento()"` para testar na hora).
 
-Comandos do dia a dia: `npm run dev`, `npm run lint`, `npm run build`.
+Comandos do dia a dia: `npm run dev`, `npm run lint`, `npm run build`. Para conferir a instalação (variáveis, conexão, migrations, conta do dono e função de monitoramento) sem usar segredo nenhum: `npm run verificar`.
 
 ---
 
@@ -419,12 +451,16 @@ src/components/          peças de interface (ui.tsx, Icone3D.tsx, formulários 
 src/lib/                 regras e utilidades (format.ts, whatsapp.ts, tema.ts, monitor.ts, actions/)
 src/lib/supabase/        clientes do Supabase, proxy de sessão, guarda do admin, "manter conectado"
 src/proxy.ts             o "middleware" do Next 16: protege todas as páginas
-supabase/migrations/     banco: 0001 base e acesso, 0002 clientes e vendas, 0003 sites e financeiro, 0004 monitoramento e cron, 0005 arquivos, 0006 gráficos, 0007 trava de contas anônimas, 0008 IA e conector
+supabase/migrations/     banco: 0001 base e acesso, 0002 clientes e vendas, 0003 sites e financeiro, 0004 monitoramento e cron, 0005 arquivos, 0006 gráficos, 0007 trava de contas anônimas, 0008 IA e conector, 0009 nome do assistente
 supabase/functions/monitorar/   Edge Function que testa os sites
 demo/seed-exemplo.sql    dados fictícios para estudar
 previa/                  prévia estática (abre com dois cliques)
 scripts/gerar-previa.mjs gera a prévia a partir do painel rodando
 docs/                    capa, demonstração animada e telas deste README
+docs/SETUP-COM-IA.md     roteiro de instalação para uma IA guiar você
+llms.txt, llms-full.txt  índice do projeto para IAs (llms-full = tudo num arquivo; refaça com npm run llms)
+scripts/verificar.mjs    npm run verificar: confere a instalação
+public/assistente/       o robô do assistente (4 poses)
 src/components/movimento/   animações (entradas, números que contam, inclinação dos ícones 3D)
 src/components/graficos/    gráficos em SVG próprio (kit.tsx) e a faixa de incidentes
 src/components/sites/       a cena 3D da saúde dos sites e a versão desenhada
@@ -436,6 +472,7 @@ src/components/sites/       a cena 3D da saúde dos sites e a versão desenhada
 
 - Código sob a **licença MIT** (arquivo `LICENSE`). Pode usar, mudar, vender e entregar a clientes.
 - **Ícones 3D próprios do projeto, licença MIT**, gerados para este painel.
+- **Mascote do assistente (robô)**: arte própria do projeto, licença MIT (`public/assistente/`, folha original em `design/assistente/folha-robo.png`).
 - Ícones de traço: desenhos próprios, alguns adaptados do **Lucide** (licença ISC, https://lucide.dev).
 - Fonte **Geist** (SIL Open Font License), via pacote `geist`.
 - IA: **Vercel AI SDK** (`ai` e provedores `@ai-sdk/*`, Apache-2.0), **OpenRouter provider** (Apache-2.0), **MCP TypeScript SDK** (`@modelcontextprotocol/sdk`, MIT) e **Zod** (MIT).

@@ -26,6 +26,7 @@ export const lerSettings = cache(async (): Promise<Settings> => {
   return {
     company_name: data?.company_name ?? MARCA_PADRAO.company_name,
     owner_name: data?.owner_name ?? "",
+    assistant_name: data?.assistant_name || "Assistente",
     logo_url: data?.logo_url ?? null,
     avatar_url: data?.avatar_url ?? null,
     primary_color: corValida(data?.primary_color),

@@ -99,8 +99,8 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
         </div>
       </div>
 
-      <div className="mt-3 grid gap-3 xl:grid-cols-2">
-        <ConfigIA provedor={ia && provedorValido(ia.provider) ? ia.provider : "anthropic"} modelo={ia?.model ?? "claude-sonnet-5-5"} last4={ia?.key_last4 ?? null} demo={MODO_DEMO} />
+      <div className="mt-3 grid items-start gap-3 xl:grid-cols-2">
+        <ConfigIA provedor={ia && provedorValido(ia.provider) ? ia.provider : "anthropic"} modelo={ia?.model ?? "claude-sonnet-5-5"} last4={ia?.key_last4 ?? null} demo={MODO_DEMO} nome={s.assistant_name} />
         <ConfigConector tokens={(tokens ?? []) as TokenMCP[]} demo={MODO_DEMO} />
       </div>
     </>

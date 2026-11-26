@@ -199,6 +199,13 @@
 
     if (alvo.closest("[data-livre]")) return;
 
+    // assistente de IA (precisa do painel de verdade)
+    if (alvo.classList.contains("lancador-ia") || /assistente/i.test(alvo.getAttribute("aria-label") || "")) {
+      ev.preventDefault();
+      avisar("Na prévia o assistente não conversa. Veja ele funcionando na demonstração: painel-open-source.vercel.app");
+      return;
+    }
+
     if (alvo.tagName === "A") {
       var href = alvo.getAttribute("href") || "";
       if (href === "#" || href.indexOf("wa.me") > -1) {
