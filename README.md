@@ -36,11 +36,9 @@ Um painel de gestão (CRM) de código aberto para quem cria e mantém sites para
   </tr>
 </table>
 
-<details>
-<summary>Ver animação</summary>
-<br>
-<img src="docs/imagens/demo.webp" alt="Animação mostrando a visão geral, os ícones animados e a cena 3D da saúde dos sites" width="100%">
-</details>
+<p align="center">
+  <img src="docs/imagens/demo.webp" alt="Animação mostrando a visão geral, os ícones animados e a cena 3D da saúde dos sites" width="100%">
+</p>
 
 Tudo o que cada tela faz: [Recursos](docs/recursos.md). Quer olhar sem instalar? Abra `previa/index.html` com dois cliques.
 
