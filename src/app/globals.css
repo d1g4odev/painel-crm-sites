@@ -380,6 +380,16 @@ a.card:hover {
 .rola-x::-webkit-scrollbar {
   display: none;
 }
+/* no celular: a borda direita esmaece para mostrar que há mais opções, e o fim tem respiro para a última rolar inteira */
+@media (max-width: 640px) {
+  .rola-x {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+  .rola-x > * {
+    margin-right: 28px;
+  }
+}
 
 }
 
@@ -504,7 +514,7 @@ body::before {
 }
 .i3d[data-i3d="girar-y"] { --i3d-hover: i3d-girar-y; }
 .i3d[data-i3d="badalar"] { --i3d-hover: i3d-badalar; }
-.i3d[data-i3d="virar"] { --i3d-hover: i3d-virar; }
+.i3d[data-i3d="inclinar"] { --i3d-hover: i3d-inclinar; }
 .i3d[data-i3d="decolar"] { --i3d-hover: i3d-decolar; }
 .i3d[data-i3d="rodar"] { --i3d-hover: i3d-rodar; }
 .i3d[data-i3d="pulsar"] { --i3d-hover: i3d-pulsar; }
@@ -520,9 +530,12 @@ body::before {
   100% { transform: translateY(0) scale(1); }
 }
 @keyframes i3d-girar-y {
+  /* imagem plana: balança em Y sem passar de ~20 graus (passar disso espelha o desenho) */
   0% { transform: perspective(300px) rotateY(0) translateY(0); }
-  50% { transform: perspective(300px) rotateY(180deg) translateY(-5px); }
-  100% { transform: perspective(300px) rotateY(360deg) translateY(0); }
+  30% { transform: perspective(300px) rotateY(-20deg) translateY(-5px); }
+  60% { transform: perspective(300px) rotateY(14deg) translateY(-2px); }
+  82% { transform: perspective(300px) rotateY(-5deg) translateY(0); }
+  100% { transform: perspective(300px) rotateY(0) translateY(0); }
 }
 @keyframes i3d-badalar {
   0%, 100% { transform: rotate(0); transform-origin: 50% 8%; }
@@ -532,11 +545,13 @@ body::before {
   68% { transform: rotate(-4deg); transform-origin: 50% 8%; }
   84% { transform: rotate(2deg); transform-origin: 50% 8%; }
 }
-@keyframes i3d-virar {
-  0% { transform: rotate(0); }
-  60% { transform: rotate(190deg); }
-  80% { transform: rotate(175deg); }
-  100% { transform: rotate(180deg); }
+@keyframes i3d-inclinar {
+  /* como quando alguém pega a ampulheta: inclina para os lados e assenta (nunca de cabeça para baixo) */
+  0% { transform: rotate(0) translateY(0); }
+  25% { transform: rotate(-9deg) translateY(-3px); }
+  55% { transform: rotate(8deg) translateY(-2px); }
+  80% { transform: rotate(-3deg) translateY(0); }
+  100% { transform: rotate(0) translateY(0); }
 }
 @keyframes i3d-decolar {
   0% { transform: translate(0, 0) rotate(0); }
@@ -544,8 +559,10 @@ body::before {
   100% { transform: translate(0, 0) rotate(0); }
 }
 @keyframes i3d-rodar {
+  /* engrenagem: um quarto de volta curto e volta (girar a imagem inteira inverteria a luz) */
   0% { transform: rotate(0); }
-  100% { transform: rotate(180deg); }
+  55% { transform: rotate(35deg); }
+  100% { transform: rotate(0); }
 }
 @keyframes i3d-pulsar {
   0%, 100% { transform: scale(1); }

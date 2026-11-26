@@ -68,7 +68,7 @@ Em **Configurações**: nome, logo, sua foto, cor principal (o painel muda enqua
 ![Configurações](docs/telas/configuracoes-claro.webp)
 
 ### Detalhes que fazem diferença
-- **Ícones 3D vivos:** flutuam devagar, um brilho passa por eles e, com o mouse em cima do cartão, inclinam na direção do cursor e fazem um movimento próprio (as moedas giram, o sino balança, a ampulheta vira, o foguete sobe, a engrenagem roda).
+- **Ícones 3D vivos:** flutuam devagar, um brilho passa por eles e, com o mouse em cima do cartão, inclinam na direção do cursor e fazem um movimento próprio (as moedas balançam, o sino badala, a ampulheta inclina, o foguete sobe, a engrenagem dá um quarto de volta).
 - **Ícones de traço animados** no menu e nos botões: a casa pula o telhado, o globo gira, o cartão escorrega da carteira, as colunas do funil mudam de altura, a engrenagem gira 90 graus, a seta de baixar desce.
 - **Entradas suaves e números que contam** até o valor quando a tela abre. Tudo respeita o "reduzir movimento" do sistema: com ele ligado, nada se mexe.
 - **Tema claro e escuro**, fundo com textura discreta e gráficos com dica ao passar o mouse (e tabela escondida para leitores de tela).
@@ -247,7 +247,7 @@ A cor escolhida vira a variável `--brand` no `<html>`. Os tons de fundo, hover,
 Os ícones 3D são **próprios do projeto, licença MIT** (originais em `design/icones-3d/`). Ficam em `public/icones-3d/` e passam todos por um componente só, `src/components/Icone3D.tsx`, que concentra:
 
 - `ICONES_3D`: nome usado no código para o arquivo;
-- `ANIMACOES`: o movimento de cada ícone ao passar o mouse (`girar-y`, `badalar`, `virar`, `decolar`, `rodar`, `pulsar`, `tremer`, `estalar`, `crescer` ou o `pulo` padrão; os movimentos estão em `globals.css`, procure por `i3d-`);
+- `ANIMACOES`: o movimento de cada ícone ao passar o mouse (`girar-y`, `badalar`, `inclinar`, `decolar`, `rodar`, `pulsar`, `tremer`, `estalar`, `crescer` ou o `pulo` padrão; são imagens planas, então nenhum movimento vira o ícone de cabeça para baixo; os movimentos estão em `globals.css`, procure por `i3d-`);
 - `ANIMAR_PADRAO`: `false` desliga flutuação, brilho e inclinação no painel inteiro.
 
 **Para trocar por ícones seus:** substitua os arquivos mantendo **os mesmos nomes** (`moedas.webp`, `globo.webp`, `servidor.webp`...), em **WebP, 256 x 256 px, fundo transparente**. Nenhuma linha de código muda. Se o conjunto novo já for animado (WebP ou GIF animado), mude `EXTENSAO` e deixe `ANIMAR_PADRAO = false`.
@@ -276,29 +276,50 @@ Os arquivos `CLAUDE.md` e `AGENTS.md` (mesmo conteúdo) explicam o projeto para 
 
 ## Rodar no seu computador
 
-Precisa de Node.js 20+ e do Docker Desktop (para o Supabase local).
+Precisa de Node.js 20+ e do Docker Desktop aberto (o Supabase local roda nele).
 
 ```bash
 npm install
-npx supabase start                   # sobe banco, login e arquivos locais (primeira vez demora)
-npx supabase db reset                # aplica as migrations e o seed
-psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f demo/seed-exemplo.sql   # opcional
-cp .env.example .env.local           # e preencha com os dados que o "supabase start" mostrou
-npm run dev                          # http://localhost:3000
+npx supabase start          # sobe banco, login e arquivos locais (a primeira vez demora, baixa as imagens)
+npx supabase db reset       # aplica as migrations e o seed
+cp .env.example .env.local
 ```
 
-Para o monitoramento automático no local:
+No `.env.local`, use o que o `npx supabase start` mostrou no fim:
+
+| Variável | Valor no `supabase start` |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | **API URL** (normalmente `http://127.0.0.1:54321`) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | **Publishable key** (começa com `sb_publishable_`) |
+
+Dados de exemplo (opcional), sem precisar instalar nada além do Docker:
 
 ```bash
-npx supabase functions serve         # deixa a função rodando
+docker exec -i supabase_db_painel-crm-modelo psql -U postgres < demo/seed-exemplo.sql
 ```
 
-e no banco local:
+(O nome do container termina com o `project_id` de `supabase/config.jsonc`. Se você mudou, veja o nome certo com `docker ps`.)
 
-```sql
-select vault.create_secret('http://host.docker.internal:54321/functions/v1/monitorar', 'monitor_url');
-select vault.create_secret(encode(extensions.gen_random_bytes(24), 'hex'), 'monitor_secret');
+Depois é só:
+
+```bash
+npm run dev                 # http://localhost:3000, crie a conta do dono em /criar-conta
 ```
+
+Para o monitoramento automático no local, deixe a função rodando num segundo terminal:
+
+```bash
+npx supabase functions serve
+```
+
+e cadastre os dois segredos no banco local (um comando por vez):
+
+```bash
+npx supabase db query "select vault.create_secret('http://host.docker.internal:54321/functions/v1/monitorar', 'monitor_url')"
+npx supabase db query "select vault.create_secret(encode(extensions.gen_random_bytes(24), 'hex'), 'monitor_secret')"
+```
+
+Em 5 minutos o `pg_cron` faz a primeira rodada (ou rode `npx supabase db query "select public.disparar_monitoramento()"` para testar na hora).
 
 Comandos do dia a dia: `npm run dev`, `npm run lint`, `npm run build`.
 
@@ -323,6 +344,10 @@ Comandos do dia a dia: `npm run dev`, `npm run lint`, `npm run build`.
 - **Monitoramento:** cada site espera até 10 s e é testado de novo antes de contar como fora. A função testa 15 sites ao mesmo tempo; até uns 150 sites cabe com folga no tempo limite das Edge Functions. Ela checa se o site responde (código HTTP), não se o conteúdo está certo.
 - **Plano grátis do Supabase** pausa projetos parados por uma semana. Use o painel com frequência ou considere o plano pago para não perder o monitoramento.
 - **Sem multiusuário.** É um painel para uma pessoa (o dono). Equipe com permissões diferentes exige mudar as políticas de RLS.
+
+## Demonstração pública (para quem mantém o projeto)
+
+O mesmo código roda como demonstração aberta: com `NEXT_PUBLIC_MODO_DEMO=1`, quem chega vê uma capa, entra sem login (sessão anônima do Supabase), testa tudo e, a cada hora, os dados voltam ao exemplo. Envio de imagens, 2FA e exportação ficam bloqueados. O SQL disso fica **fora** das migrations (`demo/demo-modo.sql`), então nunca entra na instalação de um aluno. Passo a passo em [`demo/LEIA-DEMO.md`](demo/LEIA-DEMO.md). Para o seu painel, ignore esta seção.
 
 ## Perguntas frequentes
 

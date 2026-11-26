@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { MODO_DEMO } from "@/lib/demo";
 import { assertAdmin } from "@/lib/supabase/admin-guard";
 import type { Resposta } from "@/components/Formulario";
 import { digitos, email, imagem, mensagemErro, revalidar, texto, umDe, uuid } from "./util";
@@ -20,6 +21,7 @@ export async function salvarCliente(id: string | null, _: Resposta, fd: FormData
       photo_url: imagem(fd, "photo_url"),
       status: umDe(fd, "status", STATUS, "ativo"),
     };
+    if (MODO_DEMO) delete (dados as Partial<typeof dados>).photo_url; // demonstração: sem envio de imagens
     if (id) {
       if (!uuid(id)) return { erro: "Cliente inválido." };
       const { error } = await supabase.from("clients").update(dados).eq("id", id);

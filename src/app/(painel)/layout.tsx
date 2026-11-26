@@ -5,7 +5,9 @@ import { BotaoTema } from "@/components/shell/BotaoTema";
 import { Marca } from "@/components/shell/Marca";
 import { NavInferior, NavLateral } from "@/components/shell/Navegacao";
 import { Avatar } from "@/components/ui";
+import { FaixaDemo } from "@/components/demo/FaixaDemo";
 import { sair } from "@/lib/actions/configuracoes";
+import { MODO_DEMO } from "@/lib/demo";
 import { hojeISO } from "@/lib/format";
 import { lerSettings } from "@/lib/marca";
 import { requireAdmin } from "@/lib/supabase/admin-guard";
@@ -25,9 +27,11 @@ export default async function PainelLayout({ children }: { children: React.React
   ]);
   const tema = (c.get("tema")?.value ?? "sistema") as "claro" | "escuro" | "sistema";
   const alertas = { "/sites": fora.count ?? 0, "/financeiro": atrasadas.count ?? 0 };
-  const nomeUsuario = s.owner_name || email.split("@")[0] || "Você";
+  const nomeUsuario = s.owner_name || email.split("@")[0] || (MODO_DEMO ? "Visitante" : "Você");
 
   return (
+    <>
+    {MODO_DEMO && <FaixaDemo />}
     <div className="min-h-dvh lg:grid lg:grid-cols-[252px_minmax(0,1fr)]">
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
         Pular para o conteúdo
@@ -46,7 +50,7 @@ export default async function PainelLayout({ children }: { children: React.React
             <Avatar nome={nomeUsuario} foto={s.avatar_url} tamanho={34} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-[13.5px] font-medium">{nomeUsuario}</p>
-              <p className="truncate text-[12px] text-ink-3">{email}</p>
+              <p className="truncate text-[12px] text-ink-3">{email || (MODO_DEMO ? "demonstração" : "")}</p>
             </div>
             <form action={sair}>
               <button className="btn btn-ghost btn-icon btn-sm" title="Sair">
@@ -75,5 +79,6 @@ export default async function PainelLayout({ children }: { children: React.React
 
       <NavInferior alertas={alertas} />
     </div>
+    </>
   );
 }

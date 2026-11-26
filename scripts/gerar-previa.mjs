@@ -9,6 +9,7 @@
 // O resultado é só visual: sem JavaScript do app, nada é salvo, nenhum WhatsApp é aberto.
 
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 
 const BASE = (process.env.PREVIA_URL ?? "http://localhost:3000").replace(/\/$/, "");
@@ -113,7 +114,7 @@ for (const [arquivo, rota, titulo] of PAGINAS) {
       return `href="${arq ?? "#"}"`;
     })
     .replace("</head>", `<link rel="stylesheet" href="assets/app.css"><link rel="stylesheet" href="assets/previa.css"><script src="assets/previa.js" defer></script></head>`)
-    .replace(/<body([^>]*)>/, `<body$1><div class="previa-faixa" role="note">Prévia estática do painel com dados fictícios. Nada aqui é salvo. <a href="index.html">Ver todas as telas</a></div>`)
+    .replace(/<body([^>]*)>/, `<body$1><div class="previa-faixa" role="note"><span>Prévia estática com dados fictícios. Nada aqui é salvo.</span><a href="index.html">Todas as telas</a></div>`)
     .replace(/<title>[^<]*<\/title>/, `<title>${titulo} · Prévia do painel</title>`);
 
   fs.writeFileSync(path.join(SAIDA, arquivo), html);
@@ -134,4 +135,22 @@ for (const nome of new Set([...icones, ...fs.readdirSync(path.join(RAIZ, "public
 fs.copyFileSync(path.join(RAIZ, "src", "app", "icon.svg"), path.join(SAIDA, "img", "icon.svg"));
 fs.mkdirSync(path.join(SAIDA, "img", "textura"), { recursive: true });
 fs.copyFileSync(path.join(RAIZ, "public", "textura", "grao.png"), path.join(SAIDA, "img", "textura", "grao.png"));
+// capa (index.html), CSS e JS da prévia: a fonte fica em scripts/previa/ (edite lá, não em previa/)
+const MODELO = path.join(RAIZ, "scripts", "previa");
+const classeFonte = (fs.readFileSync(path.join(SAIDA, "visao-geral.html"), "utf8").match(/<html[^>]*class="([^"]*)"/) ?? [])[1] ?? "";
+fs.writeFileSync(path.join(SAIDA, "index.html"), fs.readFileSync(path.join(MODELO, "index.html"), "utf8").replace("__CLASSE_FONTE__", classeFonte));
+fs.copyFileSync(path.join(MODELO, "previa.css"), path.join(SAIDA, "assets", "previa.css"));
+fs.copyFileSync(path.join(MODELO, "previa.js"), path.join(SAIDA, "assets", "previa.js"));
+
+// telas reais usadas na capa (as mesmas do README, em docs/telas/)
+fs.mkdirSync(path.join(SAIDA, "img", "telas"), { recursive: true });
+for (const nome of ["visao-geral-claro", "visao-geral-escuro", "sites-claro", "sites-escuro"]) {
+  fs.copyFileSync(path.join(RAIZ, "docs", "telas", `${nome}.webp`), path.join(SAIDA, "img", "telas", `${nome}.webp`));
+}
+// um celular só, recortado do mosaico de três (margem de 28 px em volta de cada tela de 390 px)
+const sharp = createRequire(import.meta.url)("sharp");
+const mosaico = path.join(RAIZ, "docs", "telas", "celular.webp");
+const { height } = await sharp(mosaico).metadata();
+await sharp(mosaico).extract({ left: 28, top: 28, width: 390, height: height - 56 }).webp({ quality: 82 }).toFile(path.join(SAIDA, "img", "telas", "celular-unico.webp"));
+
 console.log("Prévia gerada em previa/. Abra previa/index.html.");

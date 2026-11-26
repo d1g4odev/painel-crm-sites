@@ -69,6 +69,8 @@ export const uuid = (v: string) => /^[0-9a-f-]{36}$/i.test(v);
 export function mensagemErro(e: unknown): { erro: string } {
   if (e instanceof ErroCampo) return { erro: e.message };
   const msg = e instanceof Error ? e.message : String(e);
+  const limite = msg.match(/limite_demo: ([^\n]+)/);
+  if (limite) return { erro: limite[1] };
   if (/permiss|row-level|42501|JWT/i.test(msg)) return { erro: "Sem permissão. Entre de novo no painel." };
   if (/charges_contrato_mes_unico|duplicate key/i.test(msg)) return { erro: "Já existe um registro igual a este." };
   if (/violates check constraint/i.test(msg)) return { erro: "Algum valor está fora do permitido. Confira os campos." };

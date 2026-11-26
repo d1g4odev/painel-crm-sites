@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { hojeISO } from "@/lib/format";
+import { AVISOS_DEMO, MODO_DEMO } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -33,6 +34,7 @@ function csv(linhas: Record<string, unknown>[]) {
 }
 
 export async function GET(req: NextRequest) {
+  if (MODO_DEMO) return NextResponse.json({ erro: AVISOS_DEMO.exportar }, { status: 403 });
   const supabase = await createClient();
   const { data: admin } = await supabase.rpc("is_admin");
   if (admin !== true) return NextResponse.json({ erro: "Sem permissão." }, { status: 401 });

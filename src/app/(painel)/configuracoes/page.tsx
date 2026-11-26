@@ -3,6 +3,8 @@ import { FormularioMarca } from "@/components/config/FormularioMarca";
 import { Icone } from "@/components/Icone";
 import { Icone3D } from "@/components/Icone3D";
 import { Aviso, Cabecalho } from "@/components/ui";
+import { BotaoBloqueado } from "@/components/demo/BotaoBloqueado";
+import { AVISOS_DEMO, MODO_DEMO } from "@/lib/demo";
 import { lerSettings } from "@/lib/marca";
 import { requireAdmin } from "@/lib/supabase/admin-guard";
 
@@ -19,13 +21,14 @@ const CSVS = [
 
 export default async function ConfiguracoesPage({ searchParams }: { searchParams: Promise<{ "bem-vindo"?: string }> }) {
   const { supabase, email } = await requireAdmin();
+  const conta = email || "a conta da demonstração";
   const sp = await searchParams;
   const [s, { data: fatores }] = await Promise.all([lerSettings(), supabase.auth.mfa.listFactors()]);
   const ativo = fatores?.totp?.find((f) => f.status === "verified")?.id ?? null;
 
   return (
     <>
-      <Cabecalho titulo="Configurações" descricao={`Conectado como ${email}.`} />
+      <Cabecalho titulo="Configurações" descricao={`Conectado como ${conta}.`} />
       {sp["bem-vindo"] && (
         <div className="mb-5">
           <Aviso tom="bom" icone="check">
@@ -38,7 +41,17 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
         <FormularioMarca s={s} />
 
         <div className="min-w-0 space-y-3">
-          <DuasEtapas initialActiveId={ativo} issuer={s.company_name} />
+          {MODO_DEMO ? (
+            <section className="card p-5 sm:p-6">
+              <h2 className="text-[16px] font-semibold">Verificação em duas etapas</h2>
+              <p className="mt-1 text-[14px] text-ink-2">{AVISOS_DEMO.mfa}</p>
+              <BotaoBloqueado aviso={AVISOS_DEMO.mfa} className="btn btn-secondary mt-4">
+                Ativar agora
+              </BotaoBloqueado>
+            </section>
+          ) : (
+            <DuasEtapas initialActiveId={ativo} issuer={s.company_name} />
+          )}
 
           <section className="card p-5 sm:p-6">
             <div className="flex items-start justify-between gap-4">
@@ -48,17 +61,31 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
               </div>
               <Icone3D nome="pasta" tamanho={48} />
             </div>
-            <a href="/api/exportar?formato=json" className="btn btn-secondary mt-4 w-full sm:w-auto" download>
-              <Icone nome="baixar" />
-              Backup completo (JSON)
-            </a>
+            {MODO_DEMO ? (
+              <BotaoBloqueado aviso={AVISOS_DEMO.exportar} className="btn btn-secondary mt-4 w-full sm:w-auto">
+                <Icone nome="baixar" />
+                Backup completo (JSON)
+              </BotaoBloqueado>
+            ) : (
+              <a href="/api/exportar?formato=json" className="btn btn-secondary mt-4 w-full sm:w-auto" download>
+                <Icone nome="baixar" />
+                Backup completo (JSON)
+              </a>
+            )}
             <div className="mt-4 grid grid-cols-2 gap-2">
-              {CSVS.map(([id, nome]) => (
-                <a key={id} href={`/api/exportar?formato=csv&tabela=${id}`} className="btn btn-ghost btn-sm justify-start" download>
-                  <Icone nome="baixar" className="size-4" />
-                  {nome} (CSV)
-                </a>
-              ))}
+              {CSVS.map(([id, nome]) =>
+                MODO_DEMO ? (
+                  <BotaoBloqueado key={id} aviso={AVISOS_DEMO.exportar} className="btn btn-ghost btn-sm justify-start">
+                    <Icone nome="baixar" className="size-4" />
+                    {nome} (CSV)
+                  </BotaoBloqueado>
+                ) : (
+                  <a key={id} href={`/api/exportar?formato=csv&tabela=${id}`} className="btn btn-ghost btn-sm justify-start" download>
+                    <Icone nome="baixar" className="size-4" />
+                    {nome} (CSV)
+                  </a>
+                ),
+              )}
             </div>
           </section>
         </div>

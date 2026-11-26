@@ -52,13 +52,16 @@ export const ICONES_3D = {
 
 export type NomeIcone3D = keyof typeof ICONES_3D;
 
-/** Animação ao passar o mouse. Opções: pulo, girar-y, badalar, virar, decolar, rodar, pulsar, tremer, estalar, crescer. */
+/**
+ * Animação ao passar o mouse. Opções: pulo, girar-y (balanço lateral), badalar, inclinar, decolar, rodar (35 graus),
+ * pulsar, tremer, estalar, crescer. São imagens planas: nenhum movimento passa de ~35 graus nem vira de cabeça para baixo.
+ */
 export const ANIMACOES: Partial<Record<NomeIcone3D, string>> = {
   moedas: "girar-y",
   cartao: "girar-y",
   globo: "girar-y",
   sino: "badalar",
-  ampulheta: "virar",
+  ampulheta: "inclinar",
   foguete: "decolar",
   engrenagem: "rodar",
   alerta: "pulsar",

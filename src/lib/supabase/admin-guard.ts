@@ -16,8 +16,9 @@ export async function requireAdmin() {
   const mfaEnabled = aal?.nextLevel === "aal2";
   if (mfaEnabled && aal?.currentLevel !== "aal2") redirect("/entrar");
 
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
-  if (profile?.role !== "admin") redirect("/entrar?erro=sem-acesso");
+  // quem decide é o banco (is_admin): dono do painel, com a 2FA confirmada quando ativa
+  const { data: admin } = await supabase.rpc("is_admin");
+  if (admin !== true) redirect("/entrar?erro=sem-acesso");
   return { supabase, userId, email: (claimsData?.claims?.email as string | undefined) ?? "", mfaEnabled };
 }
 

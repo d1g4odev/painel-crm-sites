@@ -3,12 +3,14 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { TelaAcesso } from "@/components/auth/TelaAcesso";
+import { MODO_DEMO } from "@/lib/demo";
 import { lerMarca } from "@/lib/marca";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Entrar" };
 
 export default async function EntrarPage() {
+  if (MODO_DEMO) redirect("/demo"); // demonstração: não há login nem cadastro
   const supabase = await createClient();
   const [{ data }, marca, aberto] = await Promise.all([supabase.auth.getClaims(), lerMarca(), supabase.rpc("cadastro_aberto")]);
 

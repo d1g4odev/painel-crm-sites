@@ -2,6 +2,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { assertAdmin } from "@/lib/supabase/admin-guard";
+import { MODO_DEMO } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/server";
 import type { Resposta } from "@/components/Formulario";
 import { digitos, ErroCampo, imagem, mensagemErro, revalidar, texto } from "./util";
@@ -22,6 +23,11 @@ export async function salvarConfiguracoes(_: Resposta, fd: FormData): Promise<Re
       logo_url: imagem(fd, "logo_url"),
       avatar_url: imagem(fd, "avatar_url"),
     };
+    // demonstração: imagens não mudam (o envio também é bloqueado no Storage)
+    if (MODO_DEMO) {
+      delete (dados as Partial<typeof dados>).logo_url;
+      delete (dados as Partial<typeof dados>).avatar_url;
+    }
     const { error } = await supabase.from("settings").update(dados).eq("id", 1);
     if (error) throw error;
     revalidar();
@@ -41,5 +47,5 @@ export async function definirTema(tema: "claro" | "escuro" | "sistema") {
 export async function sair() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/entrar");
+  redirect(MODO_DEMO ? "/demo" : "/entrar");
 }

@@ -1,6 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
+import { AVISOS_DEMO, MODO_DEMO } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/client";
+import { avisar } from "./Avisos";
 import { Icone } from "./Icone";
 
 /**
@@ -59,7 +61,7 @@ export function UploadImagem({ nome, pasta, valorInicial, rotulo, redondo, dica 
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => input.current?.click()} disabled={enviando} className="btn btn-secondary btn-sm">
+          <button type="button" onClick={() => (MODO_DEMO ? avisar(AVISOS_DEMO.upload) : input.current?.click())} disabled={enviando} className="btn btn-secondary btn-sm">
             {enviando ? "Enviando..." : url ? "Trocar" : "Enviar imagem"}
           </button>
           {url && !enviando && (

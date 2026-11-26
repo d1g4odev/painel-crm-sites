@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // prévia estática (HTML e JS gerados, fora do app)
     "previa/**",
+    "scripts/previa/**",
     // Edge Function roda no Deno (Supabase), fora do Next
     "supabase/**",
   ]),

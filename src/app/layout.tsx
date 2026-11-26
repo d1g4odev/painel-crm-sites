@@ -4,6 +4,7 @@ import { GeistSans } from "geist/font/sans";
 import { cookies } from "next/headers";
 import { AnimadorEntrada } from "@/components/movimento/AnimadorEntrada";
 import { AnimadorIcones } from "@/components/movimento/AnimadorIcones";
+import { Avisos } from "@/components/Avisos";
 import { lerMarca } from "@/lib/marca";
 import { corSobre } from "@/lib/tema";
 import "./globals.css";
@@ -45,6 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {children}
         <AnimadorEntrada />
         <AnimadorIcones />
+        <Avisos />
       </body>
     </html>
   );

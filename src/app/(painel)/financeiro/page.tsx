@@ -116,7 +116,7 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: P
         </div>
       )}
 
-      {ver === "lista" && (
+      {ver === "lista" && (fluxo.some((f) => Number(f.previsto_cents) + Number(f.recebido_cents) > 0) || mrr.some((m) => Number(m.mrr_cents) > 0)) && (
         <div className="mb-5 grid gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <Cartao rotulo="Fluxo de caixa" icone="moedas" extra={<p className="mt-1 text-[13px] text-ink-3">previsto pelos vencimentos x o que entrou de fato</p>}>
             <div className="mt-5">
