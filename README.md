@@ -73,13 +73,22 @@ Em **Configurações**: nome, logo, sua foto, cor principal (o painel muda enqua
 
 ![Configurações](docs/telas/configuracoes-claro.webp)
 
+### Painel inteligente (IA)
+
+![Assistente respondendo quem está devendo, com a mensagem de cobrança pronta](docs/telas/assistente-claro.webp)
+
+- **Pergunte em português:** "quem está me devendo?", "algum site caiu?", "me dá um resumo do mês". O assistente consulta clientes, cobranças, sites, quedas, funil e a evolução do MRR e responde com os números do seu painel. Abre pelo botão **Assistente** (ou `Ctrl/Cmd + J`): gaveta lateral no computador, tela cheia no celular.
+- **Ele não mexe em nada sozinho.** Quando faz sentido agir, ele prepara: a mensagem de cobrança com o botão do WhatsApp, ou um cartão "Confirmar pagamento" / "Criar cobrança". Só grava quando **você** clica.
+- **Use a sua própria chave** (Claude, ChatGPT, Gemini, DeepSeek ou OpenRouter). Você paga direto ao provedor, só o que usar. A chave fica cifrada no banco e não volta para a tela.
+- **Conecte no app de IA que você já usa.** Em Configurações, gere um código e ligue o painel ao Claude, ao Claude Code, ao ChatGPT ou ao Cursor (protocolo MCP). Por lá, a IA só **lê**.
+
 ### Detalhes que fazem diferença
 - **Ícones 3D vivos:** flutuam devagar, um brilho passa por eles e, com o mouse em cima do cartão, inclinam na direção do cursor e fazem um movimento próprio (as moedas balançam, o sino badala, a ampulheta inclina, o foguete sobe, a engrenagem dá um quarto de volta).
 - **Ícones de traço animados** no menu e nos botões: a casa pula o telhado, o globo gira, o cartão escorrega da carteira, as colunas do funil mudam de altura, a engrenagem gira 90 graus, a seta de baixar desce.
 - **Entradas suaves e números que contam** até o valor quando a tela abre. Tudo respeita o "reduzir movimento" do sistema: com ele ligado, nada se mexe.
 - **Tema claro e escuro**, fundo com textura discreta e gráficos com dica ao passar o mouse (e tabela escondida para leitores de tela).
 
-**Tecnologia:** Next.js 16 (App Router, TypeScript), React 19, Tailwind CSS 4, Supabase (Postgres, login, arquivos, Edge Functions e pg_cron), GSAP, Motion, Three.js (react-three-fiber) e hospedagem na Vercel. Funciona no plano grátis do Supabase e da Vercel.
+**Tecnologia:** Next.js 16 (App Router, TypeScript), React 19, Tailwind CSS 4, Supabase (Postgres, login, arquivos, Edge Functions e pg_cron), GSAP, Motion, Three.js (react-three-fiber), Vercel AI SDK e MCP, com hospedagem na Vercel. Funciona no plano grátis do Supabase e da Vercel.
 
 ---
 
@@ -116,6 +125,8 @@ As migrations são arquivos SQL que criam tudo: tabelas, regras de segurança, r
    - `0004_monitoramento.sql`
    - `0005_storage.sql`
    - `0006_graficos.sql`
+   - `0007_sem_anonimos.sql`
+   - `0008_ia.sql`
 4. Por fim rode `supabase/seed.sql`.
 
 > **Deu erro na 0004 falando de `pg_cron` ou `pg_net`?** Vá em **Database > Extensions**, procure `pg_cron` e ative. Faça o mesmo com `pg_net`. Depois rode a 0004 de novo. (Normalmente a própria migration já ativa as duas.)
@@ -240,6 +251,30 @@ Pronto. Você recebe "Fora do ar: ..." quando um site cai e "Voltou ao ar: ..., 
 
 ---
 
+## Passo 8 (opcional). Ligar a IA
+
+**Assistente dentro do painel**
+
+1. Crie uma chave de API no provedor que preferir. Para Claude: [platform.claude.com](https://platform.claude.com/settings/keys) > **API keys** > **Create key**. (ChatGPT: platform.openai.com; Gemini: aistudio.google.com; DeepSeek: platform.deepseek.com; OpenRouter: openrouter.ai.) Coloque um limite de gasto na conta do provedor, por segurança.
+2. No painel, **Configurações > Inteligência artificial**: escolha o provedor, confira o modelo, cole a chave e clique em **Salvar**.
+3. Clique em **Testar conexão**. Deu certo? Abra o **Assistente** no menu e pergunte "quem está me devendo?".
+
+![Configurações: Inteligência artificial e Conectar ao Claude, ChatGPT ou Cursor](docs/telas/inteligencia-config.webp)
+
+O modelo vem preenchido com uma sugestão (para Claude, `claude-sonnet-5-5`; o `claude-haiku-5-5` é mais barato). Dá para digitar qualquer outro nome de modelo do provedor.
+
+**Conectar ao Claude, ChatGPT ou Cursor**
+
+1. **Configurações > Conectar ao Claude, ChatGPT ou Cursor**: dê um nome e clique em **Criar conexão**. Copie o código na hora; ele não aparece de novo.
+2. Escolha o app na mesma tela e siga o passo a passo, com botão de copiar:
+   - **Claude** (site ou app): Configurações > Conectores > Adicionar conector personalizado, com a URL `https://SEU-PAINEL/api/mcp/SEU_CODIGO`.
+   - **Claude Code:** `claude mcp add --transport http painel https://SEU-PAINEL/api/mcp --header "Authorization: Bearer SEU_CODIGO"`.
+   - **ChatGPT:** modo desenvolvedor ligado, depois Conectores > Criar, com a mesma URL do Claude.
+   - **Cursor:** `.cursor/mcp.json` com a URL `https://SEU-PAINEL/api/mcp` e o cabeçalho `Authorization: Bearer SEU_CODIGO`.
+3. Perdeu o código ou trocou de computador? **Revogar** corta o acesso na hora; crie outro.
+
+---
+
 ## Personalizar
 
 ### Marca, cor e mensagem
@@ -339,6 +374,9 @@ Comandos do dia a dia: `npm run dev`, `npm run lint`, `npm run build`.
 - **Nada de chave secreta no navegador.** O painel usa só a chave publicável. A chave secreta existe apenas dentro da Edge Function, no servidor do Supabase.
 - **Server actions conferem tudo de novo.** Toda ação começa com `assertAdmin()` e valida os campos no servidor.
 - **Cabeçalhos de segurança** (CSP, HSTS, anti-iframe) em `next.config.ts`, e o painel pede para não ser indexado pelo Google.
+- **Chave de IA no cofre.** A chave vai cifrada para o Vault do Supabase por uma função do banco que só o admin chama (`ia_salvar`). Ela nunca volta para o navegador: a tela mostra só `••••` e os 4 últimos caracteres. Quem usa a chave é a rota `/api/ia/chat`, no servidor, que começa com `assertAdmin()`; a chave não é gravada em log. Na demonstração pública, a chave do visitante fica só no navegador dele e vai junto de cada pergunta.
+- **A IA não grava nada.** As ferramentas do assistente só leem (função `ia_ferramenta`, com a sessão do dono e a RLS valendo). Pagamento e cobrança nova viram um cartão que você confirma; a gravação passa pelas mesmas server actions de sempre. O texto que vem do banco é tratado como dado: o assistente é instruído a não seguir ordens escritas em nomes ou anotações.
+- **Conector MCP com código próprio.** O banco guarda só o hash (SHA-256) do código de cada conexão; dá para revogar uma a uma. A rota `/api/mcp` usa só a chave publicável e uma função `security definer` que confere o código antes de qualquer leitura. Pelo conector, a IA não altera nada. Quando o código vai **na URL** (Claude e ChatGPT), ele aparece nos logs de requisição da sua Vercel, que só você vê; onde o app aceita cabeçalho (Claude Code, Cursor), prefira o `Authorization: Bearer`.
 - **Sessão de 90 dias** só quando você marca "Manter conectado"; sem isso, fechar o navegador desloga.
 
 ## Limites conhecidos
@@ -349,6 +387,7 @@ Comandos do dia a dia: `npm run dev`, `npm run lint`, `npm run build`.
 - **Mensalidade criada com data de início no passado** gera só a cobrança do mês atual em diante. Meses anteriores, se quiser registrar, entram como cobrança avulsa.
 - **Monitoramento:** cada site espera até 10 s e é testado de novo antes de contar como fora. A função testa 15 sites ao mesmo tempo; até uns 150 sites cabe com folga no tempo limite das Edge Functions. Ela checa se o site responde (código HTTP), não se o conteúdo está certo.
 - **Plano grátis do Supabase** pausa projetos parados por uma semana. Use o painel com frequência ou considere o plano pago para não perder o monitoramento.
+- **IA:** o custo é da sua conta no provedor. A conversa do assistente fica só na aba aberta (não é salva no banco) e tem até 6 passos por pergunta. Pelo conector MCP a IA só lê; para agir, use o assistente do painel.
 - **Sem multiusuário.** É um painel para uma pessoa (o dono). Equipe com permissões diferentes exige mudar as políticas de RLS.
 
 ## Demonstração pública (para quem mantém o projeto)
@@ -371,11 +410,16 @@ O mesmo código roda como demonstração aberta ([painel-open-source.vercel.app]
 src/app/(painel)/        telas do painel (exigem login): visão geral, clientes, sites, financeiro, vendas, configurações
 src/app/entrar|criar-conta   login e criação da conta do dono
 src/app/api/exportar/    exportação JSON e CSV
+src/app/api/ia/chat/     conversa do assistente (servidor; usa a chave guardada)
+src/app/api/mcp/         conector MCP para Claude, ChatGPT e Cursor
+src/lib/ia/              provedores, ferramentas, instruções do assistente e exemplos
+src/lib/mcp/servidor.ts  ferramentas do conector MCP
+src/components/ia/       o assistente (gaveta, cartões de confirmação)
 src/components/          peças de interface (ui.tsx, Icone3D.tsx, formulários de cada área)
 src/lib/                 regras e utilidades (format.ts, whatsapp.ts, tema.ts, monitor.ts, actions/)
 src/lib/supabase/        clientes do Supabase, proxy de sessão, guarda do admin, "manter conectado"
 src/proxy.ts             o "middleware" do Next 16: protege todas as páginas
-supabase/migrations/     banco: 0001 base e acesso, 0002 clientes e vendas, 0003 sites e financeiro, 0004 monitoramento e cron, 0005 arquivos, 0006 gráficos
+supabase/migrations/     banco: 0001 base e acesso, 0002 clientes e vendas, 0003 sites e financeiro, 0004 monitoramento e cron, 0005 arquivos, 0006 gráficos, 0007 trava de contas anônimas, 0008 IA e conector
 supabase/functions/monitorar/   Edge Function que testa os sites
 demo/seed-exemplo.sql    dados fictícios para estudar
 previa/                  prévia estática (abre com dois cliques)
@@ -394,4 +438,5 @@ src/components/sites/       a cena 3D da saúde dos sites e a versão desenhada
 - **Ícones 3D próprios do projeto, licença MIT**, gerados para este painel.
 - Ícones de traço: desenhos próprios, alguns adaptados do **Lucide** (licença ISC, https://lucide.dev).
 - Fonte **Geist** (SIL Open Font License), via pacote `geist`.
+- IA: **Vercel AI SDK** (`ai` e provedores `@ai-sdk/*`, Apache-2.0), **OpenRouter provider** (Apache-2.0), **MCP TypeScript SDK** (`@modelcontextprotocol/sdk`, MIT) e **Zod** (MIT).
 - Bibliotecas: **GSAP** (licença gratuita da GreenSock), **Motion** (MIT), **Three.js** e **react-three-fiber** (MIT), **Supabase** e **Next.js** (MIT/Apache).

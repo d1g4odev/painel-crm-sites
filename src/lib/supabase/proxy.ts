@@ -39,6 +39,11 @@ export async function updateSession(request: NextRequest) {
     user = undefined;
   }
 
+  // conector MCP: autentica pelo próprio token (não usa sessão do navegador)
+  if (pathname === "/api/mcp" || pathname.startsWith("/api/mcp/")) return response;
+
+  if (MODO_DEMO && !user && pathname.startsWith("/api/")) return NextResponse.json({ erro: "Abra o painel primeiro." }, { status: 401 });
+
   if (MODO_DEMO && !user && !PUBLICAS_DEMO.includes(pathname)) {
     // demonstração: "/" mostra a capa; qualquer outra página entra direto (sem tela de login)
     const url = request.nextUrl.clone();

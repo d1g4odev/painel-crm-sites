@@ -69,6 +69,8 @@ export const uuid = (v: string) => /^[0-9a-f-]{36}$/i.test(v);
 export function mensagemErro(e: unknown): { erro: string } {
   if (e instanceof ErroCampo) return { erro: e.message };
   const msg = e instanceof Error ? e.message : String(e);
+  const desligado = msg.match(/desligado_demo: ([^\n]+)/);
+  if (desligado) return { erro: desligado[1] };
   const limite = msg.match(/limite_demo: ([^\n]+)/);
   if (limite) return { erro: limite[1] };
   if (/permiss|row-level|42501|JWT/i.test(msg)) return { erro: "Sem permissão. Entre de novo no painel." };

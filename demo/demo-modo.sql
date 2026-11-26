@@ -71,6 +71,23 @@ create trigger demo_limite before insert on public.client_notes for each row exe
 drop policy if exists "marca: admin envia" on storage.objects;
 drop policy if exists "marca: admin atualiza" on storage.objects;
 
+-- painel inteligente: na demonstração ninguém grava chave de IA nem cria token de conector
+-- (o visitante usa a própria chave só no navegador, por requisição; ver src/app/api/ia/chat)
+create or replace function public.ia_salvar(p_provider text, p_model text, p_chave text default null) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  raise exception 'desligado_demo: na demonstração a chave de IA não é guardada.' using errcode = 'P0001';
+end;
+$$;
+create or replace function public.ia_ler_chave() returns text
+language sql security definer set search_path = '' as $$ select null::text $$;
+create or replace function public.mcp_criar_token(p_nome text) returns text
+language plpgsql security definer set search_path = '' as $$
+begin
+  raise exception 'desligado_demo: na demonstração não dá para criar conexões.' using errcode = 'P0001';
+end;
+$$;
+
 -- ------------------------------------------------------------- 4. volta ao exemplo a cada hora
 create or replace function public.demo_resetar() returns void
 language plpgsql security definer set search_path = '' as $$

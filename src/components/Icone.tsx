@@ -52,6 +52,11 @@ const PATHS = {
   usuario: "M18 20v-1.5a4 4 0 0 0-4-4h-4a4 4 0 0 0-4 4V20M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7",
   arrastar: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01",
   raio: "M13 3 5 13.5h6L10 21l8-10.5h-6z",
+  brilho: "M12 3.5 13.8 9a2 2 0 0 0 1.2 1.2l5.5 1.8-5.5 1.8a2 2 0 0 0-1.2 1.2L12 20.5 10.2 15A2 2 0 0 0 9 13.8L3.5 12 9 10.2A2 2 0 0 0 10.2 9zM19 3v4M17 5h4",
+  enviarMsg: "M5 12h14M13 6l6 6-6 6",
+  parar: "M7 7h10v10H7z",
+  copiar: "M9 9h10v10H9zM5 15V5h10",
+  plugue: "M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5",
 } as const;
 
 export type NomeIcone = keyof typeof PATHS;
@@ -123,6 +128,12 @@ const ANIMADOS: Partial<Record<NomeIcone, Animado>> = {
     ],
   },
   usuario: { partes: [{ d: PATHS.usuario, anim: { y: [0, -1.4, 0] } }] },
+  brilho: {
+    partes: [
+      { d: "M12 3.5 13.8 9a2 2 0 0 0 1.2 1.2l5.5 1.8-5.5 1.8a2 2 0 0 0-1.2 1.2L12 20.5 10.2 15A2 2 0 0 0 9 13.8L3.5 12 9 10.2A2 2 0 0 0 10.2 9z", anim: { scale: [1, 1.15, 1], rotate: [0, 12, 0] } }, // a estrela pulsa
+      { d: "M19 3v4M17 5h4", anim: { scale: [1, 0.4, 1.2, 1], opacity: [1, 0.3, 1, 1] } }, // o brilho pisca
+    ],
+  },
   calendario: { partes: [{ d: "M7 3v3M17 3v3", anim: { y: [0, -1.4, 0] } }, { d: "M4 8.5h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1" }] },
 };
 

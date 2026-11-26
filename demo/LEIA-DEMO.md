@@ -10,7 +10,7 @@ Projeto Supabase da demonstração: `ubjhrrctnnvffyvfibak` (URL `https://ubjhrrc
 
 Cole **o arquivo inteiro** `demo/instalar-demo.sql` e clique em **Run**. Ele contém, nesta ordem:
 
-1. todas as migrations (`supabase/migrations/0001` a `0007`);
+1. todas as migrations (`supabase/migrations/0001` a `0008`);
 2. `supabase/seed.sql`;
 3. `demo/demo-modo.sql` (acesso para visitantes, limites, bloqueio de envio de imagens, `demo_resetar()` a cada hora, segredos do monitoramento gerados no próprio SQL e a primeira carga dos dados de exemplo).
 
@@ -43,6 +43,7 @@ Nenhuma chave secreta, e-mail ou senha. Cada visitante entra com uma sessão an�
 - `/` sem sessão mostra a capa (`/demo`). "Abrir o painel" e as fichas de tela entram direto (login anônimo).
 - Funciona de verdade: cadastrar e editar, marcar como pago, link de cobrança no WhatsApp, funil, converter lead, mudar nome e cor da marca (vale para todos até o próximo reset), "Testar agora" e o monitoramento a cada 5 minutos.
 - Bloqueado com aviso (na tela e no servidor): envio de logo e fotos, verificação em duas etapas, exportação e mudanças de conta.
+- **Assistente de IA:** sem chave, mostra três conversas de exemplo prontas (nenhuma IA é chamada). Com "Use a sua chave", a chave do visitante fica só no `sessionStorage` do navegador e vai no cabeçalho de cada pergunta; o servidor não guarda nem registra, e limita 20 perguntas a cada 10 minutos por IP. Guardar chave no banco (`ia_salvar`) e criar conexões MCP (`mcp_criar_token`) ficam desligados pelo `demo-modo.sql`.
 - Limites: 60 clientes, 60 sites, 60 contatos no funil, 60 mensalidades, 600 cobranças e 200 anotações. Ao passar, aparece uma mensagem explicando.
 - A cada hora (`demo-resetar`): tudo volta ao exemplo, as configurações voltam ao padrão e visitantes anônimos com mais de 2 horas são apagados.
 

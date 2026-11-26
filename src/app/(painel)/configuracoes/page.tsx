@@ -1,3 +1,5 @@
+import { ConfigConector, type TokenMCP } from "@/components/config/ConfigConector";
+import { ConfigIA } from "@/components/config/ConfigIA";
 import { DuasEtapas } from "@/components/config/DuasEtapas";
 import { FormularioMarca } from "@/components/config/FormularioMarca";
 import { Icone } from "@/components/Icone";
@@ -5,6 +7,7 @@ import { Icone3D } from "@/components/Icone3D";
 import { Aviso, Cabecalho } from "@/components/ui";
 import { BotaoBloqueado } from "@/components/demo/BotaoBloqueado";
 import { AVISOS_DEMO, MODO_DEMO } from "@/lib/demo";
+import { provedorValido } from "@/lib/ia/provedores";
 import { lerSettings } from "@/lib/marca";
 import { requireAdmin } from "@/lib/supabase/admin-guard";
 
@@ -23,7 +26,12 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
   const { supabase, email } = await requireAdmin();
   const conta = email || "a conta da demonstração";
   const sp = await searchParams;
-  const [s, { data: fatores }] = await Promise.all([lerSettings(), supabase.auth.mfa.listFactors()]);
+  const [s, { data: fatores }, { data: ia }, { data: tokens }] = await Promise.all([
+    lerSettings(),
+    supabase.auth.mfa.listFactors(),
+    supabase.from("ia_config").select("provider, model, key_last4").maybeSingle(),
+    supabase.from("mcp_tokens").select("id, nome, last4, created_at, last_used_at").is("revoked_at", null).order("created_at", { ascending: false }),
+  ]);
   const ativo = fatores?.totp?.find((f) => f.status === "verified")?.id ?? null;
 
   return (
@@ -89,6 +97,11 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
             </div>
           </section>
         </div>
+      </div>
+
+      <div className="mt-3 grid gap-3 xl:grid-cols-2">
+        <ConfigIA provedor={ia && provedorValido(ia.provider) ? ia.provider : "anthropic"} modelo={ia?.model ?? "claude-sonnet-5-5"} last4={ia?.key_last4 ?? null} demo={MODO_DEMO} />
+        <ConfigConector tokens={(tokens ?? []) as TokenMCP[]} demo={MODO_DEMO} />
       </div>
     </>
   );

@@ -6,6 +6,9 @@ import { Marca } from "@/components/shell/Marca";
 import { NavInferior, NavLateral } from "@/components/shell/Navegacao";
 import { Avatar } from "@/components/ui";
 import { FaixaDemo } from "@/components/demo/FaixaDemo";
+import { CarregarAssistente } from "@/components/ia/CarregarAssistente";
+import { BotaoAssistente } from "@/components/ia/BotaoAssistente";
+import { PROVEDORES } from "@/lib/ia/provedores";
 import { sair } from "@/lib/actions/configuracoes";
 import { MODO_DEMO } from "@/lib/demo";
 import { hojeISO } from "@/lib/format";
@@ -19,12 +22,16 @@ export default async function PainelLayout({ children }: { children: React.React
   // (contrato + mês é único). O pg_cron faz o mesmo todo dia, isto só garante quando o cron está desligado.
   await supabase.rpc("gerar_cobrancas", {});
 
-  const [s, c, fora, atrasadas] = await Promise.all([
+  const [s, c, fora, atrasadas, ia] = await Promise.all([
     lerSettings(),
     cookies(),
     supabase.from("sites").select("id", { count: "exact", head: true }).eq("last_status", "down").eq("monitor", true),
     supabase.from("charges").select("id", { count: "exact", head: true }).eq("status", "pendente").lt("due_date", hojeISO()),
+    supabase.from("ia_config").select("provider, model, key_last4").maybeSingle(),
   ]);
+  const iaConfigurada = !!ia.data?.key_last4;
+  const iaCfg = ia.data;
+  const iaNome = iaCfg ? `${PROVEDORES.find((p) => p.id === iaCfg.provider)?.nome ?? iaCfg.provider} · ${iaCfg.model}` : "";
   const tema = (c.get("tema")?.value ?? "sistema") as "claro" | "escuro" | "sistema";
   const alertas = { "/sites": fora.count ?? 0, "/financeiro": atrasadas.count ?? 0 };
   const nomeUsuario = s.owner_name || email.split("@")[0] || (MODO_DEMO ? "Visitante" : "Você");
@@ -43,6 +50,7 @@ export default async function PainelLayout({ children }: { children: React.React
         <div className="px-1.5">
           <Marca nome={s.company_name} logo={s.logo_url} />
         </div>
+        <BotaoAssistente variante="lateral" />
         <NavLateral alertas={alertas} />
         <div className="mt-auto space-y-3">
           <BotaoTema atual={tema} />
@@ -68,9 +76,12 @@ export default async function PainelLayout({ children }: { children: React.React
         <div className="min-w-0 py-1.5">
           <Marca nome={s.company_name} logo={s.logo_url} />
         </div>
+        <div className="flex shrink-0 items-center gap-1">
+        <BotaoAssistente variante="topo" />
         <Link href="/configuracoes" className="grid size-11 shrink-0 place-items-center rounded-full" aria-label="Configurações">
           <Avatar nome={nomeUsuario} foto={s.avatar_url} tamanho={34} />
         </Link>
+        </div>
       </header>
 
       <main id="conteudo" className="mx-auto w-full max-w-[1240px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
@@ -79,6 +90,7 @@ export default async function PainelLayout({ children }: { children: React.React
 
       <NavInferior alertas={alertas} />
     </div>
+    <CarregarAssistente demo={MODO_DEMO} configurado={iaConfigurada} provedorNome={iaNome} />
     </>
   );
 }
