@@ -42,6 +42,17 @@ export function preencherModelo(
   return modelo.replace(/\{(nome|descricao|valor|vencimento|competencia|pix|empresa)\}/g, (m) => mapa[m] ?? m);
 }
 
+/** Mesmo que preencherModelo, mas em trechos: o que veio de {variável} vem marcado (a prévia mostra em negrito). */
+export function preencherModeloEmTrechos(
+  modelo: string,
+  dados: Parameters<typeof preencherModelo>[1],
+): { texto: string; variavel: boolean }[] {
+  return modelo
+    .split(/(\{(?:nome|descricao|valor|vencimento|competencia|pix|empresa)\})/g)
+    .filter(Boolean)
+    .map((t) => (/^\{\w+\}$/.test(t) ? { texto: preencherModelo(t, dados), variavel: t !== preencherModelo(t, dados) } : { texto: t, variavel: false }));
+}
+
 export function mensagemCobranca(c: Pick<Cobranca, "description" | "amount_cents" | "due_date" | "competencia">, clienteNome: string, s: Pick<Settings, "charge_template" | "pix_key" | "company_name">) {
   return preencherModelo(s.charge_template, {
     nome: clienteNome,

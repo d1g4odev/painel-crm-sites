@@ -60,7 +60,8 @@ Onde cada coisa mora (visão geral com diagramas em [`docs/arquitetura.md`](docs
 | `src/lib/actions/*.ts` | Server actions (`"use server"`). Toda escrita começa com `assertAdmin()`, valida com `util.ts` e termina em `revalidar()` |
 | `src/lib/supabase/` | `server.ts` (com cookies), `client.ts` (navegador), `proxy.ts` (sessão + proteção de todas as rotas), `admin-guard.ts` (`requireAdmin`/`assertAdmin`), `remember.ts` (sessão de 90 dias), `env.ts` |
 | `src/lib/format.ts` | Dinheiro (centavos), datas em pt-BR, fuso de Brasília (`hojeISO`) |
-| `src/lib/whatsapp.ts` | `linkWhatsApp`, `preencherModelo`, `mensagemCobranca` |
+| `src/lib/whatsapp.ts` | `linkWhatsApp`, `preencherModelo`, `preencherModeloEmTrechos` (marca o que veio de variável), `mensagemCobranca` |
+| `src/components/whatsapp/ConversaWhatsApp.tsx` | Prévia fiel do WhatsApp (`ConversaWhatsApp`: cabeçalho, papel de parede, balão, hora e tiques) e `BalaoWhatsApp` (só o balão; usado também no cartão de cobrança do assistente) |
 | `src/lib/tema.ts` | Cor padrão, cor do texto sobre a cor principal, paleta sugerida |
 | `src/lib/monitor.ts` | Checagem do botão "Testar agora" (mesma regra da Edge Function) |
 | `src/lib/marca.ts` | `lerMarca()` (pública) e `lerSettings()` (admin) |
@@ -94,7 +95,7 @@ Cron (`cron.job`): `monitorar-sites` (*/5), `gerar-cobrancas` (diário), `limpar
 
 - Textos de interface em pt-BR, tom direto, **sem emoji** (use `Icone` ou `Icone3D`).
 - Tailwind com os tokens do tema: `bg-bg`, `bg-surface`, `bg-surface-2`, `text-ink`, `text-ink-2`, `text-ink-3`, `border-line`, `bg-primary`, `text-on-primary`, `text-primary-text`, `bg-primary-soft`, `text-good|bad|warn` e `bg-good-bg|bad-bg|warn-bg`. Classes próprias em `globals.css` (`@layer components`): `btn btn-primary|secondary|ghost|danger|whatsapp`, `btn-sm`, `btn-icon`, `input`, `label`, `hint`, `card`, `num`, `skeleton`, `aparece`. Siga o visual existente antes de inventar estilo novo.
-- Cores sempre por token. Nunca hex solto em componente (exceção: a paleta sugerida em `tema.ts`). A cor da marca é `--brand`; o resto deriva dela.
+- Cores sempre por token. Nunca hex solto em componente (exceções: a paleta sugerida em `tema.ts` e as cores do WhatsApp, só como variáveis `--wa-*` em `globals.css`, nos temas claro e escuro). A cor da marca é `--brand`; o resto deriva dela.
 - Componentes de servidor por padrão; `"use client"` só com estado ou evento.
 - Mobile primeiro: alvos de toque de 44px, nada de rolagem horizontal da página, conteúdo acima da barra inferior (`pb-28` no `main`).
 - **Dinheiro sempre em centavos** (inteiro). Ler com `parseCentavos`, mostrar com `brl`/`brlRedondo`. Nunca `float` para dinheiro.

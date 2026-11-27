@@ -1,12 +1,13 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { salvarConfiguracoes } from "@/lib/actions/configuracoes";
 import { hojeISO } from "@/lib/format";
 import { corSobre, PALETA_SUGERIDA } from "@/lib/tema";
 import type { Settings } from "@/lib/types";
-import { CAMPOS_MODELO, preencherModelo } from "@/lib/whatsapp";
+import { CAMPOS_MODELO, preencherModeloEmTrechos } from "@/lib/whatsapp";
 import { BotaoEnviar, Formulario } from "../Formulario";
 import { UploadImagem } from "../UploadImagem";
+import { ConversaWhatsApp } from "../whatsapp/ConversaWhatsApp";
 import { Campo } from "../ui";
 
 export function FormularioMarca({ s }: { s: Settings }) {
@@ -24,7 +25,24 @@ export function FormularioMarca({ s }: { s: Settings }) {
     }
   };
 
-  const exemplo = preencherModelo(modelo, { nome: "Ana Souza", descricao: "Manutenção do site", valor_cents: 14900, vencimento: hojeISO(), competencia: hojeISO(), pix, empresa });
+  const trechos = preencherModeloEmTrechos(modelo, { nome: "Ana Souza", descricao: "Manutenção do site", valor_cents: 14900, vencimento: hojeISO(), competencia: hojeISO(), pix, empresa });
+  const textoRef = useRef<HTMLTextAreaElement>(null);
+
+  /** Chip de variável: entra onde está o cursor (ou no fim) e o cursor vai para depois dela. */
+  const inserir = (chave: string) => {
+    const el = textoRef.current;
+    const ini = el?.selectionStart ?? modelo.length;
+    const fim = el?.selectionEnd ?? modelo.length;
+    const antes = modelo.slice(0, ini);
+    const espaco = antes && !/\s$/.test(antes) ? " " : "";
+    const novo = `${antes}${espaco}${chave}${modelo.slice(fim)}`;
+    setModelo(novo);
+    const pos = antes.length + espaco.length + chave.length;
+    requestAnimationFrame(() => {
+      el?.focus();
+      el?.setSelectionRange(pos, pos);
+    });
+  };
 
   return (
     <Formulario acao={salvarConfiguracoes} className="space-y-3">
@@ -69,28 +87,44 @@ export function FormularioMarca({ s }: { s: Settings }) {
       <section className="card p-5 sm:p-6">
         <h2 className="text-[16px] font-semibold">Cobrança pelo WhatsApp</h2>
         <p className="mt-1 text-[14px] text-ink-2">O botão Cobrar abre o WhatsApp do cliente com esta mensagem pronta. Você só aperta enviar.</p>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2">
-          <Campo rotulo="Seu WhatsApp" nome="whatsapp" dica="Com DDD.">
-            <input id="whatsapp" name="whatsapp" inputMode="tel" maxLength={20} defaultValue={s.whatsapp} className="input" />
-          </Campo>
-          <Campo rotulo="Chave Pix" nome="pix_key">
-            <input id="pix_key" name="pix_key" maxLength={120} value={pix} onChange={(e) => setPix(e.target.value)} className="input" />
-          </Campo>
-          <Campo rotulo="Mensagem de cobrança" nome="charge_template" className="sm:col-span-2">
-            <textarea id="charge_template" name="charge_template" required maxLength={1000} rows={4} value={modelo} onChange={(e) => setModelo(e.target.value)} className="input" />
-          </Campo>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {CAMPOS_MODELO.map((c) => (
-            <button key={c.chave} type="button" onClick={() => setModelo((m) => `${m}${m.endsWith(" ") ? "" : " "}${c.chave}`)} title={c.desc} className="rounded-md bg-surface-2 px-2 py-1 font-mono text-[12px] text-ink-2 ring-1 ring-inset ring-line hover:text-ink pointer-coarse:py-2">
-              {c.chave}
-            </button>
-          ))}
-        </div>
-        <div className="mt-5">
-          <p className="label">Como o cliente recebe</p>
-          <div className="max-w-md rounded-[14px] rounded-tr-[4px] bg-[oklch(0.93_0.06_150)] px-3.5 py-2.5 text-[14px] text-[oklch(0.25_0.03_150)] dark:bg-[oklch(0.35_0.06_150)]">
-            <p className="whitespace-pre-line">{exemplo}</p>
+        <div className="mt-5 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(260px,320px)] md:items-start">
+          <div className="min-w-0 space-y-5">
+            <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-1">
+              <Campo rotulo="Seu WhatsApp" nome="whatsapp" dica="Com DDD.">
+                <input id="whatsapp" name="whatsapp" inputMode="tel" maxLength={20} defaultValue={s.whatsapp} className="input" />
+              </Campo>
+              <Campo rotulo="Chave Pix" nome="pix_key">
+                <input id="pix_key" name="pix_key" maxLength={120} value={pix} onChange={(e) => setPix(e.target.value)} className="input" />
+              </Campo>
+            </div>
+            <Campo rotulo="Mensagem de cobrança" nome="charge_template">
+              <textarea ref={textoRef} id="charge_template" name="charge_template" required maxLength={1000} rows={6} value={modelo} onChange={(e) => setModelo(e.target.value)} className="input" aria-describedby="campos-modelo" />
+            </Campo>
+            <div>
+              <p id="campos-modelo" className="mb-1.5 text-[12.5px] text-ink-3">
+                Toque numa variável para colocar onde está o cursor. No envio, ela vira o dado da cobrança.
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {CAMPOS_MODELO.map((c) => (
+                  <button
+                    key={c.chave}
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()} // não tira o cursor do texto
+                    onClick={() => inserir(c.chave)}
+                    title={`${c.chave}: ${c.desc}`}
+                    aria-label={`Inserir ${c.chave}, ${c.desc}`}
+                    className="rounded-md bg-surface-2 px-2 py-1 font-mono text-[12px] text-ink-2 ring-1 ring-inset ring-line transition-colors hover:bg-primary-soft hover:text-primary-text pointer-coarse:py-2"
+                  >
+                    {c.chave}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="min-w-0">
+            <p className="label">Como o cliente recebe</p>
+            <ConversaWhatsApp contato="Ana Souza" trechos={trechos} />
+            <p className="mt-2 text-[12.5px] text-ink-3">Em negrito, o que muda em cada cobrança.</p>
           </div>
         </div>
       </section>

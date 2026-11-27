@@ -15,6 +15,7 @@ import { PROVEDORES, modeloPadrao, provedorValido, type Provedor } from "@/lib/i
 import { FORMAS } from "@/lib/types";
 import { avisar } from "../Avisos";
 import { Icone, IconeWhatsApp } from "../Icone";
+import { BalaoWhatsApp } from "../whatsapp/ConversaWhatsApp";
 import { Markdown } from "./Markdown";
 import { Robo, type Pose } from "./Robo";
 
@@ -380,7 +381,9 @@ function Proposta({ p, exemplo, aoConfirmar }: { p: Record<string, unknown>; exe
     return (
       <div className={caixa}>
         <p className="text-[12px] font-medium text-ink-3">Mensagem para {String(p.cliente)} · {brl(Number(p.valor_cents))}</p>
-        <p className="mt-2 whitespace-pre-line rounded-[12px] rounded-tl-[4px] bg-[oklch(0.93_0.06_150)] px-3 py-2 text-[13.5px] text-[oklch(0.25_0.03_150)]">{String(p.mensagem)}</p>
+        <div className="wa-parede mt-2 !min-h-0 rounded-[12px] !p-3">
+          <BalaoWhatsApp texto={String(p.mensagem)} />
+        </div>
         {p.link ? (
           <a href={String(p.link)} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp btn-sm mt-3 w-full">
             <IconeWhatsApp className="size-4" />

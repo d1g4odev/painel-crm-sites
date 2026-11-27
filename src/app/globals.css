@@ -41,6 +41,23 @@
   --shadow-pop: 0 1px 2px oklch(0.2 0.01 275 / 0.06), 0 6px 8px -4px oklch(0.2 0.01 275 / 0.08);
   /* papel do contrato: continua papel (claro) nos dois temas, só um pouco menos brilhante no escuro */
   --papel: oklch(0.995 0.002 275);
+  /* WhatsApp: as cores do próprio app (única exceção à regra de usar só tokens da marca), para a prévia parecer real.
+     Hora, subtítulo e placeholder levemente mais escuros que os originais para passar no contraste AA. */
+  --wa-fundo: #EFEAE2;
+  --wa-padrao: rgb(0 0 0 / 0.05);
+  --wa-balao: #D9FDD3;
+  --wa-texto: #111B21;
+  --wa-hora: #55626B;
+  --wa-check: #53BDEB;
+  --wa-topo: #F0F2F5;
+  --wa-topo-texto: #111B21;
+  --wa-sub: #54656F;
+  --wa-avatar: #DFE5E7;
+  --wa-avatar-texto: #3B4A54;
+  --wa-campo: #FFFFFF;
+  --wa-campo-texto: #54656F;
+  --wa-verde: #00A884;
+  --wa-verde-texto: #FFFFFF;
   --papel-tinta: oklch(0.22 0.01 275);
   --papel-mesa: oklch(0.93 0.006 275);
 
@@ -74,6 +91,18 @@
   --shadow-icon: drop-shadow(0 10px 14px oklch(0 0 0 / 0.5));
   --shadow-pop: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 10px -6px oklch(0 0 0 / 0.5);
   --papel: oklch(0.93 0.004 275);
+  --wa-fundo: #0B141A;
+  --wa-padrao: rgb(255 255 255 / 0.035);
+  --wa-balao: #005C4B;
+  --wa-texto: #E9EDEF;
+  --wa-hora: #B5CEC8;
+  --wa-topo: #202C33;
+  --wa-topo-texto: #E9EDEF;
+  --wa-sub: #8696A0;
+  --wa-avatar: #4F5A62;
+  --wa-avatar-texto: #E9EDEF;
+  --wa-campo: #2A3942;
+  --wa-campo-texto: #A3B1B8;
   --papel-tinta: oklch(0.2 0.01 275);
   --papel-mesa: oklch(0.19 0.008 275);
 
@@ -108,6 +137,18 @@
     --shadow-icon: drop-shadow(0 10px 14px oklch(0 0 0 / 0.5));
     --shadow-pop: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 10px -6px oklch(0 0 0 / 0.5);
   --papel: oklch(0.93 0.004 275);
+  --wa-fundo: #0B141A;
+  --wa-padrao: rgb(255 255 255 / 0.035);
+  --wa-balao: #005C4B;
+  --wa-texto: #E9EDEF;
+  --wa-hora: #B5CEC8;
+  --wa-topo: #202C33;
+  --wa-topo-texto: #E9EDEF;
+  --wa-sub: #8696A0;
+  --wa-avatar: #4F5A62;
+  --wa-avatar-texto: #E9EDEF;
+  --wa-campo: #2A3942;
+  --wa-campo-texto: #A3B1B8;
   --papel-tinta: oklch(0.2 0.01 275);
   --papel-mesa: oklch(0.19 0.008 275);
 
@@ -1125,3 +1166,62 @@ body::before {
 @media print {
   .ct-barra-celular { display: none; }
 }
+
+/* ---------- Prévia do WhatsApp (cores em --wa-*) ---------- */
+.wa-tela {
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--wa-fundo);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow-pop);
+  color: var(--wa-texto);
+  font-family: var(--font-sans);
+}
+.wa-topo { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--wa-topo); color: var(--wa-topo-texto); }
+.wa-avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: var(--wa-avatar); color: var(--wa-avatar-texto); font-size: 13px; font-weight: 600; flex-shrink: 0; }
+.wa-sub { color: var(--wa-sub); font-size: 12px; line-height: 1.2; }
+/* papel de parede: pontinhos e traços desenhados com CSS (sem imagem de terceiros) */
+.wa-parede {
+  padding: 18px 14px 14px;
+  min-height: 170px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background-color: var(--wa-fundo);
+  background-image:
+    radial-gradient(circle at 25% 30%, var(--wa-padrao) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 75% 70%, var(--wa-padrao) 0 1.5px, transparent 2px),
+    linear-gradient(45deg, transparent 46%, var(--wa-padrao) 46% 54%, transparent 54%);
+  background-size: 36px 36px, 36px 36px, 28px 28px;
+  background-position: 0 0, 18px 18px, 6px 10px;
+}
+.wa-dia { align-self: center; margin-bottom: 10px; padding: 3px 10px; border-radius: 8px; background: var(--wa-topo); color: var(--wa-sub); font-size: 11.5px; }
+.wa-balao {
+  position: relative;
+  align-self: flex-end;
+  max-width: 88%;
+  padding: 7px 9px 8px 10px;
+  border-radius: 9px 0 9px 9px;
+  background: var(--wa-balao);
+  color: var(--wa-texto);
+  font-size: 14.2px;
+  line-height: 1.38;
+  box-shadow: 0 1px 0.5px rgb(11 20 26 / 0.13);
+  overflow-wrap: anywhere;
+}
+/* rabicho do balão (canto de cima, à direita) */
+.wa-balao::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -8px;
+  width: 8px;
+  height: 13px;
+  background: var(--wa-balao);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.wa-balao b { font-weight: 600; }
+.wa-meta { float: right; display: inline-flex; align-items: center; gap: 3px; margin: 6px 0 -3px 10px; color: var(--wa-hora); font-size: 11px; line-height: 1; white-space: nowrap; }
+.wa-check { color: var(--wa-check); }
+.wa-entrada { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--wa-topo); }
+.wa-campo { flex: 1; min-height: 38px; display: flex; align-items: center; padding: 0 14px; border-radius: 10px; background: var(--wa-campo); color: var(--wa-campo-texto); font-size: 14px; }
+.wa-enviar { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 999px; background: var(--wa-verde); color: var(--wa-verde-texto); flex-shrink: 0; }
