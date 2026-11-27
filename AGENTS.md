@@ -67,6 +67,7 @@ Onde cada coisa mora (visão geral com diagramas em [`docs/arquitetura.md`](docs
 | `src/lib/marca.ts` | `lerMarca()` (pública) e `lerSettings()` (admin) |
 | `src/lib/types.ts` | Tipos, etapas do funil, formas de pagamento, `situacao()` (atrasado = pendente vencido) |
 | `src/components/ui.tsx` | Peças sem estado: `Cabecalho`, `Cartao`, `Numero`, `Selo`, `Vazio`, `Avatar`, `StatusSite`, `Aviso`, `Abas`, `Campo`, `LinkBotao` |
+| `src/components/Selecao.tsx`, `src/components/MenuAcoes.tsx` | Seleção (no lugar do `<select>`) e menu de ações "⋮", acessíveis (WAI-ARIA combobox/listbox e menu button) |
 | `src/components/Formulario.tsx` | `Formulario` (useActionState), `BotaoEnviar`, `BotaoConfirmar` (exclusão em dois passos), `CampoDinheiro` |
 | `src/components/Icone.tsx` | Ícones de traço. `ANIMADOS` = microanimações (Motion, `LazyMotion`), disparadas pelo hover/foco do link ou botão pai; `tocar` toca uma vez (menu ativo); `animado={false}` desliga |
 | `src/components/Icone3D.tsx` | Ícones 3D (`public/icones-3d/<nome>.webp`): mapa `ICONES_3D`, presets de hover `ANIMACOES`, `ANIMAR_PADRAO`. Movimentos em `globals.css` (`i3d-`) |
@@ -100,7 +101,8 @@ Cron (`cron.job`): `monitorar-sites` (*/5), `gerar-cobrancas` (diário), `limpar
 - Mobile primeiro: alvos de toque de 44px, nada de rolagem horizontal da página, conteúdo acima da barra inferior (`pb-28` no `main`).
 - **Dinheiro sempre em centavos** (inteiro). Ler com `parseCentavos`, mostrar com `brl`/`brlRedondo`. Nunca `float` para dinheiro.
 - Datas sem hora são texto `AAAA-MM-DD` (use as funções de `format.ts`, que não sofrem com fuso).
-- Estados vazios ensinam o que fazer (componente `Vazio`). Exclusão sempre com `BotaoConfirmar`.
+- Estados vazios ensinam o que fazer (componente `Vazio`). Exclusão no topo de uma página com `BotaoConfirmar`; ações de uma linha ("⋮") com `MenuAcoes` (confirmação dentro do menu).
+- **Nunca use `<select>` nativo nem menus nativos: use `Selecao` e `MenuAcoes`.** `Selecao` (`src/components/Selecao.tsx`) é o combobox acessível com busca acima de 8 opções, folha no celular e input escondido com `name`/`required` para as server actions. `MenuAcoes` (`src/components/MenuAcoes.tsx`) é o menu "⋮" (popover, folha no celular). Os dois abrem em portal e funcionam dentro de `<dialog>`.
 - **Movimento:** entrada = `data-entra` no elemento (nada de animação própria por tela). Transições de 150 a 500 ms, só `transform`/`opacity` (nunca largura, altura, margem). Tudo precisa respeitar `prefers-reduced-motion` (o `<html>` só recebe `data-anima` sem ele). O conteúdo nunca depende de JavaScript para aparecer (a prévia estática não tem JS).
 - **Gráficos:** use o `kit.tsx`; páginas do servidor passam dados e nomes de formato (`eixo="brl"`), nunca funções. Agregação pesada vai para função SQL (a API corta em 1000 linhas).
 - **Peso:** biblioteca grande só com `next/dynamic` e só na tela que usa (ver `SaudeSites`).

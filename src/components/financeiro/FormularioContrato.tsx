@@ -5,6 +5,7 @@ import { centavosParaCampo, hojeISO } from "@/lib/format";
 import type { Contrato } from "@/lib/types";
 import { BotaoEnviar, CampoDinheiro, Formulario } from "../Formulario";
 import { Campo } from "../ui";
+import { Selecao } from "../Selecao";
 
 export function FormularioContrato({ contrato, clientes, sites, clienteInicial }: { contrato?: Contrato; clientes: { id: string; name: string }[]; sites: { id: string; name: string; client_id: string }[]; clienteInicial?: string }) {
   const [cliente, setCliente] = useState(contrato?.client_id ?? clienteInicial ?? "");
@@ -13,26 +14,10 @@ export function FormularioContrato({ contrato, clientes, sites, clienteInicial }
     <Formulario acao={salvarContrato.bind(null, contrato?.id ?? null)} className="card max-w-3xl p-5 sm:p-6">
       <div className="grid gap-5 sm:grid-cols-2">
         <Campo rotulo="Cliente" nome="client_id">
-          <select id="client_id" name="client_id" required value={cliente} onChange={(e) => setCliente(e.target.value)} className="input">
-            <option value="" disabled>
-              Escolha o cliente
-            </option>
-            {clientes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+          <Selecao id="client_id" name="client_id" required valor={cliente} aoMudar={setCliente} placeholder="Escolha o cliente" rotulo="Cliente" opcoes={clientes.map((c) => ({ valor: c.id, rotulo: c.name }))} />
         </Campo>
         <Campo rotulo="Site (opcional)" nome="site_id">
-          <select id="site_id" name="site_id" defaultValue={contrato?.site_id ?? ""} className="input" disabled={!doCliente.length} key={cliente}>
-            <option value="">{doCliente.length ? "Nenhum em especial" : "Cliente sem site cadastrado"}</option>
-            {doCliente.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
+          <Selecao key={cliente} id="site_id" name="site_id" valorInicial={contrato?.site_id ?? ""} disabled={!doCliente.length} rotulo="Site" opcoes={[{ valor: "", rotulo: doCliente.length ? "Nenhum em especial" : "Cliente sem site cadastrado" }, ...doCliente.map((s) => ({ valor: s.id, rotulo: s.name }))]} />
         </Campo>
         <Campo rotulo="Descrição" nome="description" dica="Aparece na mensagem de cobrança.">
           <input id="description" name="description" maxLength={120} defaultValue={contrato?.description ?? "Manutenção do site"} className="input" />
@@ -44,11 +29,7 @@ export function FormularioContrato({ contrato, clientes, sites, clienteInicial }
           <input id="due_day" name="due_day" type="number" min={1} max={31} required defaultValue={contrato?.due_day ?? 10} className="input num" inputMode="numeric" />
         </Campo>
         <Campo rotulo="Situação" nome="status" dica="Pausada ou encerrada não gera cobrança nova.">
-          <select id="status" name="status" defaultValue={contrato?.status ?? "ativo"} className="input">
-            <option value="ativo">Ativa</option>
-            <option value="pausado">Pausada</option>
-            <option value="encerrado">Encerrada</option>
-          </select>
+          <Selecao id="status" name="status" valorInicial={contrato?.status ?? "ativo"} opcoes={[{ valor: "ativo", rotulo: "Ativa", descricao: "Gera a cobrança todo mês", marcador: "var(--good)" }, { valor: "pausado", rotulo: "Pausada", descricao: "Não gera cobrança enquanto estiver pausada", marcador: "var(--warn)" }, { valor: "encerrado", rotulo: "Encerrada", marcador: "var(--ink-3)" }]} />
         </Campo>
         <Campo rotulo="Começa em" nome="starts_on">
           <input id="starts_on" name="starts_on" type="date" required defaultValue={contrato?.starts_on ?? hojeISO()} className="input" />

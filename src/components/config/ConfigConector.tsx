@@ -7,9 +7,10 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { criarTokenMCP, revogarTokenMCP } from "@/lib/actions/ia";
 import { dataHora } from "@/lib/format";
-import { BotaoConfirmar, BotaoEnviar, Mensagem } from "../Formulario";
+import { BotaoEnviar, Mensagem } from "../Formulario";
 import { Icone } from "../Icone";
 import { avisar } from "../Avisos";
+import { MenuAcoes } from "../MenuAcoes";
 
 export type TokenMCP = { id: string; nome: string; last4: string; created_at: string; last_used_at: string | null };
 
@@ -177,7 +178,7 @@ export function ConfigConector({ tokens, demo }: { tokens: TokenMCP[]; demo: boo
                     <span className="font-mono">pcrm_••••{t.last4}</span> · {t.last_used_at ? `usada em ${dataHora(t.last_used_at)}` : "ainda não usada"}
                   </p>
                 </div>
-                <BotaoConfirmar acao={() => revogarTokenMCP(t.id)} texto="Revogar" icone="x" pergunta="Revogar? O app perde o acesso na hora." confirmar="Revogar" />
+                <MenuAcoes rotulo={`Opções da conexão ${t.nome}`} titulo={t.nome} itens={[{ rotulo: "Revogar acesso", icone: "x", perigo: true, confirmar: "Revogar? O app perde o acesso na hora.", textoConfirmar: "Sim, revogar", acao: () => revogarTokenMCP(t.id) }]} />
               </li>
             ))}
           </ul>

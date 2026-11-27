@@ -4,22 +4,14 @@ import { centavosParaCampo } from "@/lib/format";
 import type { Site } from "@/lib/types";
 import { BotaoEnviar, CampoDinheiro, Formulario } from "../Formulario";
 import { Campo } from "../ui";
+import { Selecao } from "../Selecao";
 
 export function FormularioSite({ site, clientes, clienteInicial }: { site?: Site; clientes: { id: string; name: string }[]; clienteInicial?: string }) {
   return (
     <Formulario acao={salvarSite.bind(null, site?.id ?? null)} className="card max-w-3xl p-5 sm:p-6">
       <div className="grid gap-5 sm:grid-cols-2">
         <Campo rotulo="Cliente" nome="client_id">
-          <select id="client_id" name="client_id" required defaultValue={site?.client_id ?? clienteInicial ?? ""} className="input">
-            <option value="" disabled>
-              Escolha o cliente
-            </option>
-            {clientes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+          <Selecao id="client_id" name="client_id" required valorInicial={site?.client_id ?? clienteInicial ?? ""} placeholder="Escolha o cliente" rotulo="Cliente" opcoes={clientes.map((c) => ({ valor: c.id, rotulo: c.name }))} />
         </Campo>
         <Campo rotulo="Nome do site" nome="name">
           <input id="name" name="name" required maxLength={120} defaultValue={site?.name} className="input" placeholder="Ex.: Site institucional" />

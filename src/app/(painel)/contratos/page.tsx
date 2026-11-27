@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { EditorContrato, type ClienteContrato } from "@/components/contratos/EditorContrato";
-import { BotaoConfirmar } from "@/components/Formulario";
-import { Icone } from "@/components/Icone";
 import { Abas, Cabecalho, LinkBotao, Selo, Vazio } from "@/components/ui";
 import { duplicarContrato, excluirContrato } from "@/lib/actions/contratos";
 import { dadosVazios, normalizarDados, soDigitos, type DadosContrato } from "@/lib/contrato/modelo";
 import { dataHora, hojeISO } from "@/lib/format";
 import { lerSettings } from "@/lib/marca";
 import { requireAdmin } from "@/lib/supabase/admin-guard";
+import { MenuAcoes } from "@/components/MenuAcoes";
 
 export const metadata = { title: "Contratos" };
 
@@ -99,13 +98,15 @@ export default async function ContratosPage({ searchParams }: { searchParams: Pr
                   <LinkBotao href={`/contratos?id=${c.id}`} tipo="secondary" className="btn-sm">
                     Abrir
                   </LinkBotao>
-                  <form action={duplicarContrato.bind(null, c.id)}>
-                    <button className="btn btn-ghost btn-sm">
-                      <Icone nome="copiar" className="size-4" animado={false} />
-                      Duplicar
-                    </button>
-                  </form>
-                  <BotaoConfirmar acao={excluirContrato.bind(null, c.id)} texto="Excluir" pergunta="Excluir este contrato?" confirmar="Excluir" />
+                  <MenuAcoes
+                    rotulo={`Opções do contrato ${c.titulo}`}
+                    titulo={c.titulo || "Contrato"}
+                    itens={[
+                      { rotulo: "Abrir", icone: "editar", href: `/contratos?id=${c.id}` },
+                      { rotulo: "Duplicar", icone: "copiar", acao: duplicarContrato.bind(null, c.id) },
+                      { rotulo: "Excluir", icone: "lixo", perigo: true, confirmar: "Excluir este contrato? Não dá para desfazer.", textoConfirmar: "Sim, excluir", acao: excluirContrato.bind(null, c.id) },
+                    ]}
+                  />
                 </div>
               </li>
             ))}

@@ -8,6 +8,7 @@ import { ETAPAS, type Etapa, type Lead } from "@/lib/types";
 import { linkWhatsApp } from "@/lib/whatsapp";
 import { Icone, IconeWhatsApp } from "../Icone";
 import { BotaoConverter } from "./BotaoConverter";
+import { Selecao } from "../Selecao";
 
 /**
  * Quadro do funil. No computador: arraste o cartão para outra coluna.
@@ -144,16 +145,7 @@ function CartaoLead({ lead, hoje, aoMover }: { lead: Lead; hoje: string; aoMover
         </Link>
       )}
       <div className="mt-2.5 flex items-center gap-1.5 border-t border-line pt-2.5">
-        <label className="sr-only" htmlFor={`mv-${lead.id}`}>
-          Mover {lead.name} para
-        </label>
-        <select id={`mv-${lead.id}`} value={lead.stage} onChange={(e) => aoMover(e.target.value as Etapa)} className="input !min-h-[36px] flex-1 !py-1 !text-[13px] pointer-coarse:!min-h-[44px]">
-          {ETAPAS.map((e) => (
-            <option key={e.id} value={e.id}>
-              {e.id === lead.stage ? e.curto : `Mover: ${e.curto}`}
-            </option>
-          ))}
-        </select>
+        <Selecao id={`mv-${lead.id}`} className="min-w-0 flex-1" compacto rotulo={`Mover ${lead.name} para`} valor={lead.stage} aoMudar={(v) => aoMover(v as Etapa)} opcoes={ETAPAS.map((e) => ({ valor: e.id, rotulo: e.id === lead.stage ? e.curto : `Mover: ${e.curto}` }))} />
         {wa && (
           <a href={wa} target="_blank" rel="noopener noreferrer" className="grid size-9 shrink-0 place-items-center rounded-[9px] text-ink-3 hover:bg-surface-2 hover:text-good pointer-coarse:size-11" title={`Conversar com ${lead.name} no WhatsApp`}>
             <IconeWhatsApp className="size-[18px]" />

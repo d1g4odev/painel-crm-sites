@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NovaNota } from "@/components/clientes/NovaNota";
 import { LinhaCobranca, type CobrancaComCliente } from "@/components/financeiro/LinhaCobranca";
-import { BotaoConfirmar } from "@/components/Formulario";
 import { Icone, IconeWhatsApp } from "@/components/Icone";
 import { Aviso, Avatar, Cartao, LinkBotao, Selo, StatusSite, Vazio } from "@/components/ui";
 import { excluirNota } from "@/lib/actions/clientes";
@@ -11,6 +10,7 @@ import { lerSettings } from "@/lib/marca";
 import { requireAdmin } from "@/lib/supabase/admin-guard";
 import type { Cliente, Contrato, Site } from "@/lib/types";
 import { linkWhatsApp } from "@/lib/whatsapp";
+import { MenuAcoes } from "@/components/MenuAcoes";
 
 export const metadata = { title: "Cliente" };
 
@@ -204,13 +204,13 @@ export default async function ClientePage({ params, searchParams }: { params: Pr
             ) : (
               <ol className="relative mt-5 space-y-4 before:absolute before:bottom-2 before:left-[5px] before:top-2 before:w-px before:bg-line">
                 {eventos.map((e) => (
-                  <li key={e.chave} className="relative pl-6">
+                  <li key={e.chave} className="relative pl-6 pr-10">
                     <span className={`absolute left-0 top-1.5 size-[11px] rounded-full ring-4 ring-surface ${e.tipo === "pago" ? "bg-good" : e.tipo === "site" ? "bg-primary" : "bg-line-2"}`} aria-hidden="true" />
                     <p className="text-[12px] text-ink-3">{e.tipo === "nota" ? dataHora(e.quando) : dataCurta(e.quando)}</p>
                     <p className={`mt-0.5 whitespace-pre-line text-[14px] ${e.tipo === "nota" ? "" : "text-ink-2"}`}>{e.texto}</p>
                     {e.notaId && (
-                      <div className="mt-1">
-                        <BotaoConfirmar acao={excluirNota.bind(null, e.notaId)} texto="Apagar" pergunta="Apagar esta anotação?" confirmar="Apagar" className="-ml-3 !min-h-[32px] text-[12.5px] text-ink-3" />
+                      <div className="absolute right-0 top-0">
+                        <MenuAcoes rotulo="Opções da anotação" titulo="Anotação" itens={[{ rotulo: "Apagar anotação", icone: "lixo", perigo: true, confirmar: "Apagar esta anotação?", textoConfirmar: "Sim, apagar", acao: excluirNota.bind(null, e.notaId) }]} />
                       </div>
                     )}
                   </li>

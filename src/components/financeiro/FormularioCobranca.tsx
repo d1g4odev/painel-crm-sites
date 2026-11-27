@@ -5,6 +5,7 @@ import { centavosParaCampo, hojeISO, somarDias } from "@/lib/format";
 import { FORMAS, type Cobranca } from "@/lib/types";
 import { BotaoEnviar, CampoDinheiro, Formulario } from "../Formulario";
 import { Campo } from "../ui";
+import { Selecao } from "../Selecao";
 
 export function FormularioCobranca({ cobranca, clientes, sites, clienteInicial }: { cobranca?: Cobranca; clientes: { id: string; name: string }[]; sites: { id: string; name: string; client_id: string }[]; clienteInicial?: string }) {
   const [cliente, setCliente] = useState(cobranca?.client_id ?? clienteInicial ?? "");
@@ -15,16 +16,7 @@ export function FormularioCobranca({ cobranca, clientes, sites, clienteInicial }
     <Formulario acao={salvarCobranca.bind(null, cobranca?.id ?? null)} className="card max-w-3xl p-5 sm:p-6">
       <div className="grid gap-5 sm:grid-cols-2">
         <Campo rotulo="Cliente" nome="client_id">
-          <select id="client_id" name="client_id" required value={cliente} onChange={(e) => setCliente(e.target.value)} className="input" disabled={mensalidade}>
-            <option value="" disabled>
-              Escolha o cliente
-            </option>
-            {clientes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+          <Selecao id="client_id" name="client_id" required valor={cliente} aoMudar={setCliente} disabled={mensalidade} placeholder="Escolha o cliente" rotulo="Cliente" opcoes={clientes.map((c) => ({ valor: c.id, rotulo: c.name }))} />
           {mensalidade && <input type="hidden" name="client_id" value={cliente} />}
         </Campo>
         <Campo rotulo="Tipo" nome="kind">
@@ -34,10 +26,7 @@ export function FormularioCobranca({ cobranca, clientes, sites, clienteInicial }
               <input type="hidden" name="kind" value="mensalidade" />
             </>
           ) : (
-            <select id="kind" name="kind" defaultValue={cobranca?.kind ?? "avulsa"} className="input">
-              <option value="avulsa">Avulsa (extra, ajuste, renovação)</option>
-              <option value="implantacao">Implantação (criação do site)</option>
-            </select>
+            <Selecao id="kind" name="kind" valorInicial={cobranca?.kind ?? "avulsa"} opcoes={[{ valor: "avulsa", rotulo: "Avulsa", descricao: "Extra, ajuste, renovação" }, { valor: "implantacao", rotulo: "Implantação", descricao: "Criação do site" }]} />
           )}
         </Campo>
         <Campo rotulo="Descrição" nome="description" className="sm:col-span-2">
@@ -50,14 +39,7 @@ export function FormularioCobranca({ cobranca, clientes, sites, clienteInicial }
           <input id="due_date" name="due_date" type="date" required defaultValue={cobranca?.due_date ?? somarDias(hojeISO(), 7)} className="input" />
         </Campo>
         <Campo rotulo="Site (opcional)" nome="site_id">
-          <select id="site_id" name="site_id" defaultValue={cobranca?.site_id ?? ""} className="input" key={cliente}>
-            <option value="">Nenhum em especial</option>
-            {doCliente.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
+          <Selecao key={cliente} id="site_id" name="site_id" valorInicial={cobranca?.site_id ?? ""} rotulo="Site" opcoes={[{ valor: "", rotulo: "Nenhum em especial" }, ...doCliente.map((s) => ({ valor: s.id, rotulo: s.name }))]} />
         </Campo>
         <Campo rotulo="Observação (opcional)" nome="notes">
           <input id="notes" name="notes" maxLength={1000} defaultValue={cobranca?.notes} className="input" />
@@ -74,13 +56,7 @@ export function FormularioCobranca({ cobranca, clientes, sites, clienteInicial }
                   <input id="paid_at" name="paid_at" type="date" defaultValue={hojeISO()} max={hojeISO()} className="input" />
                 </Campo>
                 <Campo rotulo="Forma" nome="payment_method">
-                  <select id="payment_method" name="payment_method" defaultValue="pix" className="input">
-                    {FORMAS.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        {f.nome}
-                      </option>
-                    ))}
-                  </select>
+                  <Selecao id="payment_method" name="payment_method" valorInicial="pix" rotulo="Forma de pagamento" opcoes={FORMAS.map((f) => ({ valor: f.id, rotulo: f.nome }))} />
                 </Campo>
               </div>
             )}

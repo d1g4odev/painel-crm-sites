@@ -18,6 +18,7 @@ import { Icone, IconeWhatsApp } from "../Icone";
 import { BalaoWhatsApp } from "../whatsapp/ConversaWhatsApp";
 import { Markdown } from "./Markdown";
 import { Robo, type Pose } from "./Robo";
+import { Selecao } from "../Selecao";
 
 const ROTULOS: Record<string, string> = {
   resumo_do_mes: "consultou o resumo do mês",
@@ -500,22 +501,17 @@ function ChaveDemoForm({ atual, aoMudar }: { atual: ChaveDemo | null; aoMudar: (
     >
       <p className="text-[12px] text-ink-3">Fica só neste navegador e vai junto de cada pergunta. Não guardamos.</p>
       <div className="grid grid-cols-2 gap-2">
-        <select
-          aria-label="Provedor"
-          className="input !min-h-[40px] !text-[13px]"
-          value={provedor}
-          onChange={(e) => {
-            const p = e.target.value as Provedor;
+        <Selecao
+          rotulo="Provedor"
+          compacto
+          valor={provedor}
+          aoMudar={(v) => {
+            const p = v as Provedor;
             setProvedor(p);
             setModelo(modeloPadrao(p));
           }}
-        >
-          {PROVEDORES.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.nome}
-            </option>
-          ))}
-        </select>
+          opcoes={PROVEDORES.map((p) => ({ valor: p.id, rotulo: p.nome }))}
+        />
         <input aria-label="Modelo" className="input !min-h-[40px] !text-[13px]" value={modelo} onChange={(e) => setModelo(e.target.value)} />
       </div>
       <div className="flex gap-2">

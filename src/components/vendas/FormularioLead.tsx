@@ -4,6 +4,7 @@ import { centavosParaCampo } from "@/lib/format";
 import { ETAPAS, type Lead } from "@/lib/types";
 import { BotaoEnviar, CampoDinheiro, Formulario } from "../Formulario";
 import { Campo } from "../ui";
+import { Selecao } from "../Selecao";
 
 export function FormularioLead({ lead }: { lead?: Lead }) {
   return (
@@ -25,13 +26,7 @@ export function FormularioLead({ lead }: { lead?: Lead }) {
           <CampoDinheiro name="value" defaultValue={centavosParaCampo(lead?.value_cents || null)} />
         </Campo>
         <Campo rotulo="Etapa" nome="stage">
-          <select id="stage" name="stage" defaultValue={lead?.stage ?? "novo"} className="input">
-            {ETAPAS.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.nome}
-              </option>
-            ))}
-          </select>
+          <Selecao id="stage" name="stage" valorInicial={lead?.stage ?? "novo"} opcoes={ETAPAS.map((e) => ({ valor: e.id, rotulo: e.nome }))} />
         </Campo>
         <Campo rotulo="Próximo contato" nome="next_follow_up" dica="O painel lembra você no dia.">
           <input id="next_follow_up" name="next_follow_up" type="date" defaultValue={lead?.next_follow_up ?? ""} className="input" />

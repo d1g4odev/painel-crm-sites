@@ -4,6 +4,7 @@ import type { Cliente } from "@/lib/types";
 import { BotaoEnviar, Formulario } from "../Formulario";
 import { UploadImagem } from "../UploadImagem";
 import { Campo } from "../ui";
+import { Selecao } from "../Selecao";
 
 export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
   return (
@@ -25,21 +26,14 @@ export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
           <input id="document" name="document" maxLength={30} defaultValue={cliente?.document} className="input" autoComplete="off" />
         </Campo>
         <Campo rotulo="Situação" nome="status" dica="Pausado e cancelado não geram mensalidade nova.">
-          <select id="status" name="status" defaultValue={cliente?.status ?? "ativo"} className="input">
-            <option value="ativo">Ativo</option>
-            <option value="pausado">Pausado</option>
-            <option value="cancelado">Cancelado</option>
-          </select>
+          <Selecao id="status" name="status" valorInicial={cliente?.status ?? "ativo"} opcoes={[{ valor: "ativo", rotulo: "Ativo", marcador: "var(--good)" }, { valor: "pausado", rotulo: "Pausado", descricao: "Não gera mensalidade nova", marcador: "var(--warn)" }, { valor: "cancelado", rotulo: "Cancelado", descricao: "Sai das listas e não gera cobrança", marcador: "var(--bad)" }]} />
         </Campo>
         <fieldset className="grid gap-5 border-t border-line pt-5 sm:col-span-2 sm:grid-cols-2">
           <legend className="float-left mb-1 w-full text-[14px] font-semibold sm:col-span-2">
             Para o contrato <span className="font-normal text-ink-3">(opcional, preenche o gerador de contrato)</span>
           </legend>
           <Campo rotulo="Pessoa" nome="person_type">
-            <select id="person_type" name="person_type" defaultValue={cliente?.person_type ?? "pf"} className="input">
-              <option value="pf">Pessoa física (CPF)</option>
-              <option value="pj">Empresa (CNPJ)</option>
-            </select>
+            <Selecao id="person_type" name="person_type" valorInicial={cliente?.person_type ?? "pf"} opcoes={[{ valor: "pf", rotulo: "Pessoa física (CPF)" }, { valor: "pj", rotulo: "Empresa (CNPJ)" }]} />
           </Campo>
           <Campo rotulo="Representante (empresa)" nome="representative" dica="Quem assina pela empresa. Ex.: Ana Souza, sócia.">
             <input id="representative" name="representative" maxLength={160} defaultValue={cliente?.representative} className="input" autoComplete="off" />

@@ -32,6 +32,7 @@ import { avisar } from "../Avisos";
 import { Icone } from "../Icone";
 import { Robo } from "../ia/Robo";
 import { PapelContrato } from "./PapelContrato";
+import { Selecao } from "../Selecao";
 
 export type ClienteContrato = { id: string; name: string; company: string; document: string; person_type: Pessoa; address: string; representative: string };
 
@@ -261,15 +262,7 @@ export function EditorContrato({ inicial, id: idInicial, clienteId: clienteInici
             <label htmlFor="ct-cliente" className="label">
               Puxar de um cliente
             </label>
-            <select id="ct-cliente" className="input" value={clienteId ?? ""} onChange={(e) => puxarCliente(e.target.value)}>
-              <option value="">Escolha um cliente (opcional)</option>
-              {clientes.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                  {c.company ? ` · ${c.company}` : ""}
-                </option>
-              ))}
-            </select>
+            <Selecao id="ct-cliente" valor={clienteId ?? ""} aoMudar={(v) => (v ? puxarCliente(v) : setClienteId(null))} rotulo="Puxar de um cliente" placeholder="Escolha um cliente (opcional)" opcoes={[{ valor: "", rotulo: "Nenhum (preencher à mão)" }, ...clientes.map((c) => ({ valor: c.id, rotulo: c.name, descricao: c.company || undefined }))]} />
           </div>
         )}
         {pessoas({ nome: "ct-contratante-tipo", valor: d.contratante_tipo, onChange: (t) => mudar({ contratante_tipo: t, contratante_documento: "" }) })}
@@ -313,23 +306,17 @@ export function EditorContrato({ inicial, id: idInicial, clienteId: clienteInici
           <label htmlFor="ct-tipo_projeto" className="label">
             Tipo de projeto
           </label>
-          <select
+          <Selecao
             id="ct-tipo_projeto"
-            className="input"
-            value={tipoPreset ? tipoPreset.nome : "__outro"}
+            rotulo="Tipo de projeto"
+            valor={tipoPreset ? tipoPreset.nome : "__outro"}
             {...foco("tipo_projeto")}
-            onChange={(e) => {
-              const t = TIPOS_PROJETO.find((x) => x.nome === e.target.value);
+            aoMudar={(v) => {
+              const t = TIPOS_PROJETO.find((x) => x.nome === v);
               mudar(t ? { tipo_projeto: t.nome, tipo_projeto_genero: t.genero } : { tipo_projeto: "", tipo_projeto_genero: "m" }, ["tipo_projeto"]);
             }}
-          >
-            {TIPOS_PROJETO.map((t) => (
-              <option key={t.nome} value={t.nome}>
-                {t.nome.charAt(0).toUpperCase() + t.nome.slice(1)}
-              </option>
-            ))}
-            <option value="__outro">Outro (digitar)</option>
-          </select>
+            opcoes={[...TIPOS_PROJETO.map((t) => ({ valor: t.nome, rotulo: t.nome.charAt(0).toUpperCase() + t.nome.slice(1) })), { valor: "__outro", rotulo: "Outro (digitar)", descricao: "Você escreve o tipo e escolhe um/uma" }]}
+          />
         </div>
         {!tipoPreset && (
           <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
@@ -416,11 +403,7 @@ export function EditorContrato({ inicial, id: idInicial, clienteId: clienteInici
                 mudar({ prazo_quantidade: v ? Number(v) : null }, ["prazo"]);
               }}
             />
-            <select aria-label="Unidade do prazo" className="input min-w-0 flex-1" value={d.prazo_unidade} onChange={(e) => mudar({ prazo_unidade: e.target.value as UnidadePrazo })}>
-              {(["dias corridos", "dias úteis", "semanas", "meses"] as const).map((u) => (
-                <option key={u}>{u}</option>
-              ))}
-            </select>
+            <Selecao className="min-w-0 flex-1" rotulo="Unidade do prazo" valor={d.prazo_unidade} aoMudar={(v) => mudar({ prazo_unidade: v as UnidadePrazo })} opcoes={(["dias corridos", "dias úteis", "semanas", "meses"] as const).map((u) => ({ valor: u, rotulo: u }))} />
           </div>
           {d.prazo_quantidade ? <p className="mt-1.5 text-[12.5px] text-ink-3">{numeroPorExtenso(d.prazo_quantidade, d.prazo_unidade === "semanas" ? "f" : "m")}</p> : null}
         </div>
