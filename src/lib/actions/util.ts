@@ -68,7 +68,12 @@ export const uuid = (v: string) => /^[0-9a-f-]{36}$/i.test(v);
 /** Converte qualquer erro em mensagem curta e amigável para a tela. */
 export function mensagemErro(e: unknown): { erro: string } {
   if (e instanceof ErroCampo) return { erro: e.message };
-  const msg = e instanceof Error ? e.message : String(e);
+  const msg =
+    e instanceof Error
+      ? e.message
+      : typeof e === "object" && e !== null && "message" in e
+        ? `${String((e as { message: unknown }).message)} ${"code" in e ? String((e as { code: unknown }).code) : ""}`.trim()
+        : String(e);
   const desligado = msg.match(/desligado_demo: ([^\n]+)/);
   if (desligado) return { erro: desligado[1] };
   const limite = msg.match(/limite_demo: ([^\n]+)/);
